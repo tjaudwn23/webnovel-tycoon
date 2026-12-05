@@ -1,0 +1,124 @@
+[
+  { "id": "contest_open", "pool": "system", "keyEpisode": false, "title": "공모전 공고",
+    "text": "플랫폼에서 '{genre} 대전' 공모전을 엽니다. 5,000자 이상 7화 이상이면 응모할 수 있고, 다음 아크 마감 화가 심사 대상입니다.",
+    "choices": [
+      { "label": "응모한다", "desc": "마감 화가 핵심 화가 됨. 수상하면 상금과 독자 유입", "effects": { "enterContest": true } },
+      { "label": "넘긴다", "desc": "평소대로 연재", "effects": {} }
+    ] },
+  { "id": "free_promo", "pool": "system", "keyEpisode": false, "title": "무료 회차 프로모션 제안",
+    "text": "담당 PD가 무료 구간을 10화 늘리는 프로모션을 제안합니다. 독자는 더 들어오지만 유료 전환이 늦어집니다.",
+    "choices": [
+      { "label": "받는다", "desc": "무료 구간 1~35화, 유료 전환 전까지 유입 +40%", "effects": { "extendFree": 10, "inflowMul": 1.4, "inflowArcs": 4 } },
+      { "label": "거절한다", "desc": "26화부터 유료", "effects": {} }
+    ] },
+  { "id": "bad_comments", "pool": "system", "keyEpisode": true, "title": "악플 폭탄",
+    "text": "\"이거 AI가 쓴 것 같은데요?\" 같은 표현이 반복된다는 댓글이 베스트에 올랐습니다.",
+    "choices": [
+      { "label": "무시하고 연재", "desc": "이번 아크 유지율 −1.5%p", "effects": { "retentionAdd": -0.015, "cliche": -10 } },
+      { "label": "사과 공지 후 문장 다듬기", "desc": "상투 표현 −45, 독자 −5%, 체력 −10", "effects": { "cliche": -45, "readersPct": -0.05, "stamina": -10 } }
+    ] },
+  { "id": "slump", "pool": "system", "keyEpisode": true, "title": "슬럼프·마감 위기",
+    "text": "체력이 바닥났습니다. 모니터 앞에 앉아도 한 줄이 안 써집니다.",
+    "choices": [
+      { "label": "휴재 공지", "desc": "이번 아크 쉼. 체력 +60, 독자 −12%", "effects": { "skipArc": true, "stamina": 60, "readersPct": -0.12 } },
+      { "label": "강행", "desc": "품질 ×0.75, 상투 표현 +15", "effects": { "qualityMul": 0.75, "cliche": 15, "stamina": 15 } }
+    ] },
+  { "id": "ip_deal", "pool": "system", "keyEpisode": true, "title": "2차 판권 제안",
+    "text": "제작사에서 '{title}'의 {ipKind} 판권을 사고 싶다는 연락이 왔습니다. 계약금 {ipMoney}원.",
+    "choices": [
+      { "label": "계약한다", "desc": "계약금과 팬, 남은 연재 동안 유입 +30%", "effects": { "ipDeal": true } },
+      { "label": "보류한다", "desc": "작품에만 집중", "effects": { "stamina": 10 } }
+    ] },
+
+  { "id": "donation", "pool": "generic", "keyEpisode": false, "title": "독자 후원",
+    "text": "고정 댓글러 '{nick}' 님이 후원과 함께 응원 메시지를 남겼습니다.",
+    "choices": [ { "label": "감사 인사", "desc": "돈 +30만, 체력 +5", "effects": { "money": 300000, "stamina": 5 } } ] },
+  { "id": "pc_broken", "pool": "generic", "keyEpisode": false, "title": "컴퓨터 고장",
+    "text": "원고를 쓰던 컴퓨터가 갑자기 꺼졌습니다.",
+    "choices": [
+      { "label": "바로 수리", "desc": "돈 −40만", "effects": { "money": -400000 } },
+      { "label": "PC방에서 버티기", "desc": "체력 −20", "effects": { "stamina": -20 } }
+    ] },
+  { "id": "cold", "pool": "generic", "keyEpisode": false, "title": "독감",
+    "text": "몸살 기운이 심상치 않습니다.",
+    "choices": [
+      { "label": "병원 가기", "desc": "돈 −10만, 체력 −5", "effects": { "money": -100000, "stamina": -5 } },
+      { "label": "참고 쓰기", "desc": "체력 −25", "effects": { "stamina": -25 } }
+    ] },
+  { "id": "viral", "pool": "generic", "keyEpisode": true, "title": "SNS 바이럴",
+    "text": "누군가 '{title}'의 한 장면을 캡처해 올렸고, 조회수가 폭발하고 있습니다. 이번 화가 중요합니다.",
+    "choices": [ { "label": "기세를 탄다", "desc": "이번 아크 유입 ×1.8", "effects": { "inflowMul": 1.8, "inflowArcs": 1 } } ] },
+  { "id": "rival_debut", "pool": "generic", "keyEpisode": false, "title": "라이벌 작가 신작",
+    "text": "라이벌 작가 {rivalAuthor}의 신작이 같은 장르 랭킹에 바로 진입했습니다.",
+    "choices": [
+      { "label": "의식하지 않는다", "desc": "변화 없음", "effects": {} },
+      { "label": "밤새 분석한다", "desc": "구성 +2, 체력 −15", "effects": { "structure": 2, "stamina": -15 } }
+    ] },
+  { "id": "trend_shift", "pool": "generic", "keyEpisode": false, "title": "유행이 바뀌었다",
+    "text": "독자들 사이에서 '{trend}' 트로프가 유행하기 시작했습니다. 이 트로프 작품은 유입이 늘어납니다.",
+    "choices": [ { "label": "확인", "desc": "", "effects": { "trendChange": true } } ] },
+  { "id": "pd_promo", "pool": "generic", "keyEpisode": false, "title": "메인 배너 기회",
+    "text": "담당 PD가 메인 배너 자리가 하나 비었다며 광고비 50만 원을 제안합니다.",
+    "choices": [
+      { "label": "집행한다", "desc": "돈 −50만, 2아크 유입 +50%", "effects": { "money": -500000, "inflowMul": 1.5, "inflowArcs": 2 } },
+      { "label": "아낀다", "desc": "변화 없음", "effects": {} }
+    ] },
+  { "id": "writing_class", "pool": "generic", "keyEpisode": false, "title": "작법 특강",
+    "text": "현직 작가의 작법 특강 수강권이 할인 중입니다.",
+    "choices": [
+      { "label": "듣는다", "desc": "돈 −30만, 필력 +3", "effects": { "money": -300000, "writing": 3 } },
+      { "label": "독학한다", "desc": "변화 없음", "effects": {} }
+    ] },
+  { "id": "fan_meeting", "pool": "generic", "keyEpisode": false, "title": "독자 이벤트",
+    "text": "댓글창에서 캐릭터 인기투표를 열자는 의견이 나왔습니다.",
+    "choices": [
+      { "label": "연다", "desc": "체력 −8, 팬 +150", "effects": { "stamina": -8, "fans": 150 } },
+      { "label": "원고에 집중", "desc": "체력 +5", "effects": { "stamina": 5 } }
+    ] },
+
+  { "id": "ex_colleague", "pool": "origin", "keyEpisode": false, "title": "전 직장 동료의 연락",
+    "text": "전 직장 동료가 프리랜서 기획서 작업을 부탁합니다.",
+    "choices": [
+      { "label": "받는다", "desc": "돈 +70만, 체력 −20", "effects": { "money": 700000, "stamina": -20 } },
+      { "label": "거절한다", "desc": "변화 없음", "effects": {} }
+    ] },
+  { "id": "severance", "pool": "origin", "keyEpisode": false, "title": "퇴직금 정산",
+    "text": "회사에서 미지급 퇴직금 일부가 들어왔습니다.",
+    "choices": [ { "label": "좋다", "desc": "돈 +40만", "effects": { "money": 400000 } } ] },
+  { "id": "exam_week", "pool": "origin", "keyEpisode": false, "title": "시험 기간",
+    "text": "중간고사가 다가옵니다.",
+    "choices": [
+      { "label": "공부한다", "desc": "체력 −25", "effects": { "stamina": -25 } },
+      { "label": "학점을 포기한다", "desc": "체력 −5, 필력 +1", "effects": { "stamina": -5, "writing": 1 } }
+    ] },
+  { "id": "club_promo", "pool": "origin", "keyEpisode": false, "title": "동아리 홍보",
+    "text": "웹소설 동아리 단톡방에 작품을 홍보해 준다고 합니다.",
+    "choices": [ { "label": "부탁한다", "desc": "팬 +120", "effects": { "fans": 120 } } ] },
+  { "id": "old_readers", "pool": "origin", "keyEpisode": false, "title": "옛 독자의 귀환",
+    "text": "웹툰 시절 독자들이 '작가님 소설 쓰세요?' 하며 찾아왔습니다.",
+    "choices": [ { "label": "반긴다", "desc": "팬 +250", "effects": { "fans": 250 } } ] },
+  { "id": "webtoon_offer", "pool": "origin", "keyEpisode": false, "title": "외주 콘티 의뢰",
+    "text": "예전 웹툰 업계 지인이 콘티 외주를 맡깁니다.",
+    "choices": [
+      { "label": "맡는다", "desc": "돈 +60만, 체력 −18", "effects": { "money": 600000, "stamina": -18 } },
+      { "label": "거절한다", "desc": "구성 +1", "effects": { "structure": 1 } }
+    ] },
+  { "id": "kid_sick", "pool": "origin", "keyEpisode": false, "title": "아이가 아파요",
+    "text": "아이가 열이 나서 밤새 간호해야 합니다.",
+    "choices": [ { "label": "간호한다", "desc": "체력 −25", "effects": { "stamina": -25 } } ] },
+  { "id": "nap_time", "pool": "origin", "keyEpisode": false, "title": "기적의 낮잠",
+    "text": "아이가 세 시간째 깨지 않고 자고 있습니다.",
+    "choices": [
+      { "label": "몰아서 쓴다", "desc": "필력 +2", "effects": { "writing": 2 } },
+      { "label": "같이 잔다", "desc": "체력 +25", "effects": { "stamina": 25 } }
+    ] },
+  { "id": "editor_call", "pool": "origin", "keyEpisode": false, "title": "심사위원의 기억",
+    "text": "예전 공모전 심사위원이 '그때 아깝게 떨어진 분 맞죠?'라며 연락해 왔습니다.",
+    "choices": [ { "label": "인사한다", "desc": "구성 +2, 팬 +80", "effects": { "structure": 2, "fans": 80 } } ] },
+  { "id": "rejection_trauma", "pool": "origin", "keyEpisode": false, "title": "낙선의 기억",
+    "text": "열한 번째 낙선 메일 꿈을 꾸었습니다.",
+    "choices": [
+      { "label": "털어낸다", "desc": "체력 −10, 필력 +2", "effects": { "stamina": -10, "writing": 2 } },
+      { "label": "푹 쉰다", "desc": "체력 +10", "effects": { "stamina": 10 } }
+    ] }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "office",
+    "name": "퇴사한 회사원",
+    "desc": "퇴직금이 넉넉하지만 체력이 애매하다",
+    "money": 3200000,
+    "stamina": 85,
+    "maxStamina": 90,
+    "fans": 0,
+    "stats": {
+      "writing": 11,
+      "structure": 13,
+      "speed": 12
+    },
+    "livingCost": 1640000,
+    "contestBonus": 0,
+    "events": [
+      "ex_colleague",
+      "severance"
+    ]
+  },
+  {
+    "id": "student",
+    "name": "대학생",
+    "desc": "돈은 없지만 체력이 넘치고 생활비가 싸다",
+    "money": 900000,
+    "stamina": 100,
+    "maxStamina": 110,
+    "fans": 0,
+    "stats": {
+      "writing": 10,
+      "structure": 11,
+      "speed": 16
+    },
+    "livingCost": 830000,
+    "contestBonus": 0,
+    "events": [
+      "exam_week",
+      "club_promo"
+    ]
+  },
+  {
+    "id": "webtoon",
+    "name": "망한 웹툰 작가",
+    "desc": "옛 독자 몇 백 명이 따라온다. 연출 감각이 좋다",
+    "money": 1300000,
+    "stamina": 85,
+    "maxStamina": 95,
+    "fans": 400,
+    "stats": {
+      "writing": 10,
+      "structure": 17,
+      "speed": 11
+    },
+    "livingCost": 1260000,
+    "contestBonus": 0,
+    "events": [
+      "old_readers",
+      "webtoon_offer"
+    ]
+  },
+  {
+    "id": "parent",
+    "name": "육아 중인 부모",
+    "desc": "모아 둔 돈과 필력은 있지만 쓸 시간이 빠듯하다",
+    "money": 2400000,
+    "stamina": 70,
+    "maxStamina": 80,
+    "fans": 0,
+    "stats": {
+      "writing": 15,
+      "structure": 13,
+      "speed": 9
+    },
+    "livingCost": 1770000,
+    "contestBonus": 0,
+    "events": [
+      "kid_sick",
+      "nap_time"
+    ]
+  },
+  {
+    "id": "loser",
+    "name": "공모전 10연속 낙선",
+    "desc": "필력은 탄탄하다. 공모전 운이 붙을 때가 됐다",
+    "money": 1100000,
+    "stamina": 90,
+    "maxStamina": 100,
+    "fans": 0,
+    "stats": {
+      "writing": 16,
+      "structure": 14,
+      "speed": 10
+    },
+    "livingCost": 1140000,
+    "contestBonus": 0.15,
+    "events": [
+      "editor_call",
+      "rejection_trauma"
+    ]
+  }
+]

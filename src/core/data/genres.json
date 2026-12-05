@@ -1,0 +1,30 @@
+[
+  {
+    "id": "hyeonpan", "name": "현판", "icon": "🏢", "desc": "기업·재벌 현대 판타지. 회의와 협상, 사이다 복수가 핵심",
+    "pool": 1.1, "firstPersonFit": 0.05,
+    "directionFit": { "intrigue": 1.12, "twist": 1.08, "growth": 1.02, "battle": 0.92, "daily": 0.98 },
+    "cardBonus": { "negotiation": 0.08, "conflict": 0.03, "system": -0.04, "battle": -0.03 },
+    "tropeFit": { "재벌": 0.3, "이혼·복수": 0.25, "회귀": 0.2, "착각": 0.12, "천재": 0.1 }
+  },
+  {
+    "id": "hunter", "name": "헌터", "icon": "⚔️", "desc": "게이트와 각성자. 전투와 상태창이 독자를 붙잡는다",
+    "pool": 1.2, "firstPersonFit": 0.02,
+    "directionFit": { "battle": 1.14, "growth": 1.1, "twist": 1.0, "intrigue": 0.92, "daily": 0.9 },
+    "cardBonus": { "battle": 0.08, "system": 0.08, "negotiation": -0.03 },
+    "tropeFit": { "각성": 0.3, "상태창": 0.25, "게이트": 0.22, "회귀": 0.15 }
+  },
+  {
+    "id": "murim", "name": "무협", "icon": "🗡️", "desc": "강호와 무공. 대사 비중이 높고 문파 간 협상이 많다",
+    "pool": 0.85, "firstPersonFit": -0.03,
+    "directionFit": { "growth": 1.14, "battle": 1.1, "intrigue": 1.06, "twist": 1.0, "daily": 0.92 },
+    "cardBonus": { "negotiation": 0.08, "battle": 0.04, "system": -0.2 },
+    "tropeFit": { "환생": 0.28, "무공": 0.3, "이혼·복수": 0.15, "회귀": 0.15, "천재": 0.1 }
+  },
+  {
+    "id": "fantasy", "name": "판타지", "icon": "🪄", "desc": "검과 마법의 이세계. 상황 묘사로 시작해도 괜찮은 장르",
+    "pool": 1.0, "firstPersonFit": 0,
+    "directionFit": { "growth": 1.08, "twist": 1.08, "battle": 1.04, "daily": 1.0, "intrigue": 1.0 },
+    "cardBonus": { "description": 0.1, "lore": 0.06 },
+    "tropeFit": { "빙의": 0.25, "아카데미": 0.28, "환생": 0.18, "천재": 0.15 }
+  }
+]

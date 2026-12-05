@@ -1,0 +1,301 @@
+export type GenreId = 'hyeonpan' | 'hunter' | 'murim' | 'fantasy'
+export type Pov = 'first' | 'third'
+export type CardSlot = 'intro' | 'dev' | 'cliff'
+export type DirectionId = 'battle' | 'growth' | 'twist' | 'daily' | 'intrigue'
+
+export interface GenreDef {
+  id: GenreId
+  name: string
+  icon: string
+  desc: string
+  /** 신규 독자 풀 크기 배율 */
+  pool: number
+  /** 1인칭 선택 시 적합도 보정 (음수면 3인칭 선호) */
+  firstPersonFit: number
+  /** 아크 방향별 품질 배율 */
+  directionFit: Partial<Record<DirectionId, number>>
+  /** 연재 카드별 보너스 (카드 id → 품질 가산) */
+  cardBonus: Record<string, number>
+  /** 장르 정석 트로프 → 적합도 가산 */
+  tropeFit: Record<string, number>
+}
+
+export interface TropeDef {
+  id: string
+  name: string
+  desc: string
+  /** 줄거리 첫 줄 */
+  premise: string
+}
+
+export interface CardDef {
+  id: string
+  slot: CardSlot
+  name: string
+  desc: string
+  /** intro: 1화 이탈 보정, dev: 품질 가산, cliff: 유지율 배율 */
+  value: number
+  /** 줄거리 로그 조각 */
+  log: string[]
+}
+
+export interface DirectionDef {
+  id: DirectionId
+  name: string
+  desc: string
+  quality: number
+  staminaMul: number
+  clicheGain: number
+  log: string[]
+}
+
+export interface OriginDef {
+  id: string
+  name: string
+  desc: string
+  money: number
+  stamina: number
+  maxStamina: number
+  fans: number
+  stats: { writing: number; structure: number; speed: number }
+  livingCost: number
+  contestBonus: number
+  events: string[]
+}
+
+export type ItemKind = 'env' | 'helper'
+export interface ItemDef {
+  id: string
+  kind: ItemKind
+  name: string
+  desc: string
+  price: number
+  /** helper는 월 비용 */
+  monthly: number
+  perNovel?: boolean
+  effects: {
+    quality?: number
+    staminaCost?: number
+    staminaRegen?: number
+    clicheGain?: number
+    clicheDecay?: number
+    ctr?: number
+    rent?: number
+  }
+}
+
+export interface TitleWord {
+  text: string
+  /** 인기 키워드 여부 */
+  hot?: boolean
+  genres?: GenreId[]
+}
+
+export interface EventChoice {
+  label: string
+  desc: string
+  effects: EventEffects
+}
+
+export interface EventEffects {
+  money?: number
+  stamina?: number
+  fans?: number
+  readersPct?: number
+  cliche?: number
+  inflowMul?: number
+  inflowArcs?: number
+  qualityMul?: number
+  retentionAdd?: number
+  skipArc?: boolean
+  enterContest?: boolean
+  extendFree?: number
+  writing?: number
+  structure?: number
+  trendChange?: boolean
+  ipDeal?: boolean
+}
+
+export interface EventDef {
+  id: string
+  title: string
+  text: string
+  /** generic | origin | forced */
+  pool: 'generic' | 'origin' | 'system'
+  /** 핵심 화로 만드는지 */
+  keyEpisode: boolean
+  choices: EventChoice[]
+}
+
+// ---------------- 상태 ----------------
+
+export interface Stats {
+  writing: number
+  structure: number
+  speed: number
+}
+
+export interface NovelPlan {
+  genre: GenreId
+  tropes: string[]
+  pov: Pov
+  titleParts: [string, string, string]
+}
+
+export interface Competitor {
+  id: number
+  title: string
+  score: number
+  age: number
+  life: number
+  trend: number
+}
+
+export interface PlotLine {
+  ep: number
+  text: string
+}
+
+export interface Novel {
+  id: number
+  plan: NovelPlan
+  title: string
+  startDay: number
+  episodes: number
+  readers: number
+  peakReaders: number
+  favorites: number
+  totalViews: number
+  revenue: number
+  rank: number | null
+  bestRank: number | null
+  paidStart: number
+  conversion: number | null
+  freeQualitySum: number
+  freeQualityCount: number
+  ep1Hook: number
+  /** 최근 핵심 화에 쓴 카드 id (상투 표현 판정) */
+  recentKeyCards: string[]
+  lastDirection: DirectionId | null
+  directionStreak: number
+  inflowMul: number
+  inflowArcs: number
+  contest: 'none' | 'entered' | 'won' | 'lost'
+  contestDeadlineEp: number | null
+  promoUsed: boolean
+  ipDeal: boolean
+  ipOffered: boolean
+  coverBought: boolean
+  /** 마지막 악플 이벤트가 뜬 아크 (쿨다운) */
+  badCommentArc?: number
+  /** 최근 아크 품질 (화면 표시용) */
+  lastQuality: number
+  plot: PlotLine[]
+  cast: Record<string, string>
+  rankHistory: (number | null)[]
+  readerHistory: number[]
+}
+
+export interface PendingEvent {
+  id: string
+  /** 템플릿 변수 채운 본문 */
+  text: string
+  data?: Record<string, string | number>
+}
+
+export interface CompletedNovel {
+  title: string
+  genre: GenreId
+  episodes: number
+  totalViews: number
+  bestRank: number | null
+  revenue: number
+  honor: string
+  early: boolean
+}
+
+export type EndingId = 'bankrupt' | 'retire'
+
+export interface GameState {
+  version: 1
+  seed: string
+  penName: string
+  originId: string
+  day: number
+  money: number
+  stamina: number
+  maxStamina: number
+  fans: number
+  stats: Stats
+  statLevels: Stats
+  mastery: Record<GenreId, number>
+  cliche: number
+  items: string[]
+  helpers: string[]
+  trendTrope: string
+  trendUntilDay: number
+  novel: Novel | null
+  novelCount: number
+  completed: CompletedNovel[]
+  competitors: Record<GenreId, Competitor[]>
+  competitorSeq: number
+  pendingEvent: PendingEvent | null
+  /** 이번 아크 준비(이벤트 롤·핵심 화 판정)를 마쳤는지 */
+  arcReady: boolean
+  /** 완결 직후 결산 보너스 (광고로 2배) */
+  pendingBonus: number
+  /** 마지막 완결작 줄거리 요약 */
+  lastPlot?: string[]
+  /** 아크 시작 시 이번 아크의 핵심 화 사유 */
+  keyReason: string | null
+  /** 지금까지 이벤트 롤에 쓴 시드 스트림 */
+  rngEvent: number
+  rngNoise: number
+  rngText: number
+  ending: EndingId | null
+  arcsPlayed: number
+  tutorialDone: boolean
+  lastMonthCharge: number
+  log: string[]
+  qualityMulNext: number
+  retentionAddNext: number
+  skipNextArc: boolean
+  eventsSeen: string[]
+}
+
+export interface ArcPlan {
+  direction: DirectionId
+  length: number
+  /** 핵심 화일 때만 [intro, dev, cliff] */
+  cards?: [string, string, string]
+}
+
+export interface Comment {
+  nick: string
+  text: string
+  likes: number
+}
+
+export interface ArcResult {
+  fromEp: number
+  toEp: number
+  skipped: boolean
+  quality: number
+  retention: number
+  readersBefore: number
+  readersAfter: number
+  views: number
+  newFavorites: number
+  revenue: number
+  rankBefore: number | null
+  rankAfter: number | null
+  comments: Comment[]
+  plot: PlotLine[]
+  notes: string[]
+  staminaUsed: number
+  livingCost: number
+  keyEpisode: number | null
+  paidSwitched: boolean
+  completed: boolean
+  bankrupt: boolean
+}

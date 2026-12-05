@@ -1,0 +1,124 @@
+{
+  "_note": "게임 수치 초안. 플레이테스트와 시뮬레이터로 조정한다.",
+  "totalEpisodes": 300,
+  "arcLength": 10,
+  "freeEpisodes": 25,
+  "daysPerArc": 10,
+  "daysPerMonth": 30,
+  "pricePerEpisode": 27,
+  "competitorsPerGenre": 24,
+  "competitorTopScore": 27500,
+  "competitorDecay": 1.05,
+  "length": {
+    "min": 4500,
+    "max": 7000,
+    "step": 100,
+    "short": 5000,
+    "sweetMin": 5300,
+    "sweetMax": 6000,
+    "long": 6500
+  },
+  "quality": {
+    "base": 0.57,
+    "writingDiv": 60,
+    "masteryDiv": 600,
+    "noise": 0.05,
+    "shortMul": 0.85,
+    "lowStamina": 30,
+    "lowStaminaMul": 0.9,
+    "clicheHighMul": 0.88,
+    "repeatMul": 0.93,
+    "writingMax": 0.6
+  },
+  "retention": {
+    "base": 0.976,
+    "quality": 0.006,
+    "cliff": 0.06,
+    "fit": 0.012,
+    "min": 0.9,
+    "max": 0.988,
+    "clicheHigh": -0.01,
+    "fatiguePerEp": 2e-05
+  },
+  "inflow": {
+    "base": 38,
+    "fanRate": 0.004,
+    "newBuff": 90,
+    "newBuffArcs": 3,
+    "rankK": 2600,
+    "rankOffset": 4,
+    "rankCut": 20,
+    "trendMul": 1.25,
+    "buzz": 0.15,
+    "titleLen": 0.1,
+    "titleHot": 0.05,
+    "paidNewcomer": 0.55,
+    "fanLaunch": 0.4
+  },
+  "paid": {
+    "base": 0.16,
+    "quality": 0.15,
+    "ep1": 0.12,
+    "cliff": 0.25,
+    "min": 0.07,
+    "max": 0.62,
+    "scoreMul": 2.5
+  },
+  "stamina": {
+    "costMin": 1.6,
+    "costMax": 3.0,
+    "longMul": 1.5,
+    "regen": 18,
+    "speedDiv": 200
+  },
+  "cliche": {
+    "repeatCount": 3,
+    "repeatGain": 20,
+    "badThreshold": 80,
+    "decay": 6
+  },
+  "growth": {
+    "writingPerArc": 0.35,
+    "structurePerKey": 0.4,
+    "masteryPerArc": 3,
+    "statBasePrice": 200000,
+    "statPriceGrowth": 1.45,
+    "statGain": 3
+  },
+  "events": {
+    "chance": 0.33,
+    "contestWindow": [
+      1,
+      5
+    ],
+    "contestChance": 0.35,
+    "promoArc": 1,
+    "promoChance": 0.6,
+    "ipMinEp": 150,
+    "ipMaxRank": 3,
+    "contestPrize": 3000000,
+    "contestFans": 600
+  },
+  "carryOver": {
+    "fanRate": 0.04
+  },
+  "earlyCompleteMinEp": 100,
+  "firstNovelSafety": true,
+  "league": {
+    "names": [
+      "일반 연재관",
+      "프리미엄 연재관",
+      "플래티넘 연재관"
+    ],
+    "maxTier": 2,
+    "promoteRank": 10,
+    "competitorStep": 0.7,
+    "priceStep": 0.3
+  },
+  "genreScale": {
+    "hyeonpan": 1.15,
+    "hunter": 1.16,
+    "murim": 0.79,
+    "fantasy": 0.9
+  }
+}

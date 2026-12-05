@@ -1,0 +1,83 @@
+[
+  {
+    "id": "keyboard",
+    "kind": "env",
+    "name": "기계식 키보드",
+    "desc": "체력 소모 −10%",
+    "price": 250000,
+    "monthly": 0,
+    "effects": {
+      "staminaCost": -0.1
+    }
+  },
+  {
+    "id": "chair",
+    "kind": "env",
+    "name": "인체공학 의자",
+    "desc": "아크마다 체력 회복 +6",
+    "price": 450000,
+    "monthly": 0,
+    "effects": {
+      "staminaRegen": 6
+    }
+  },
+  {
+    "id": "monitor",
+    "kind": "env",
+    "name": "듀얼 모니터",
+    "desc": "품질 +4%",
+    "price": 600000,
+    "monthly": 0,
+    "effects": {
+      "quality": 0.04
+    }
+  },
+  {
+    "id": "laptop",
+    "kind": "env",
+    "name": "고성능 노트북",
+    "desc": "품질 +4%, 체력 소모 −5%",
+    "price": 1500000,
+    "monthly": 0,
+    "effects": {
+      "quality": 0.04,
+      "staminaCost": -0.05
+    }
+  },
+  {
+    "id": "studio",
+    "kind": "env",
+    "name": "작업실 임대",
+    "desc": "품질 +6%, 체력 회복 +4, 월세 +40만",
+    "price": 1000000,
+    "monthly": 400000,
+    "effects": {
+      "quality": 0.06,
+      "staminaRegen": 4
+    }
+  },
+  {
+    "id": "proofreader",
+    "kind": "helper",
+    "name": "교정자",
+    "desc": "상투 표현 쌓임 −50%, 아크마다 −5 감소",
+    "price": 0,
+    "monthly": 700000,
+    "effects": {
+      "clicheGain": -0.5,
+      "clicheDecay": 5
+    }
+  },
+  {
+    "id": "cover",
+    "kind": "helper",
+    "name": "표지 작가",
+    "desc": "이번 작품 클릭률 +15% (작품당 1회)",
+    "price": 700000,
+    "monthly": 0,
+    "perNovel": true,
+    "effects": {
+      "ctr": 0.15
+    }
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "mod": [
+    { "text": "회귀한", "hot": true }, { "text": "천재", "hot": true }, { "text": "재벌집", "hot": true, "genres": ["hyeonpan"] },
+    { "text": "S급", "hot": true, "genres": ["hunter"] }, { "text": "각성한", "genres": ["hunter"] }, { "text": "망나니", "genres": ["fantasy", "murim"] },
+    { "text": "10년 차" }, { "text": "버려진" }, { "text": "이혼당한", "genres": ["hyeonpan"] }, { "text": "화산파", "genres": ["murim"] },
+    { "text": "몰락한", "genres": ["fantasy", "murim"] }, { "text": "레벨업하는", "genres": ["hunter"] }
+  ],
+  "ident": [
+    { "text": "헌터", "hot": true, "genres": ["hunter"] }, { "text": "막내아들", "hot": true, "genres": ["hyeonpan"] }, { "text": "검사", "genres": ["fantasy", "murim"] },
+    { "text": "황태자", "genres": ["fantasy"] }, { "text": "무신", "hot": true, "genres": ["murim"] }, { "text": "마법사", "genres": ["fantasy"] },
+    { "text": "본부장", "genres": ["hyeonpan"] }, { "text": "의사" }, { "text": "작가" }, { "text": "소드마스터", "genres": ["fantasy"] },
+    { "text": "매화검수", "genres": ["murim"] }, { "text": "게이트 공략자", "genres": ["hunter"] }
+  ],
+  "end": [
+    { "text": "(이/가) 되었다", "hot": true }, { "text": "의 귀환", "hot": true }, { "text": "(은/는) 숨기지 않는다" },
+    { "text": "(으로/로) 살아남기" }, { "text": "(이/가) 너무 강함" }, { "text": "(은/는) 회귀했다", "hot": true },
+    { "text": "(은/는) 망하지 않는다" }, { "text": "(을/를) 키운다" }, { "text": "" }
+  ]
+}

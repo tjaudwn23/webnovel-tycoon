@@ -1,0 +1,12 @@
+[
+  { "id": "battle", "name": "전투", "desc": "큰 싸움으로 몰아친다", "quality": 1.04, "staminaMul": 1.1, "clicheGain": 6,
+    "log": ["{hero:이/가} {villain}의 부하들을 쓸어버림", "{place}에서 {villain:과/와} 혈투 끝에 승리", "{hero:이/가} {rival:과/와} 공동 전선을 펼침"] },
+  { "id": "growth", "name": "성장", "desc": "새 힘을 얻고 한 단계 오른다", "quality": 1.0, "staminaMul": 1.0, "clicheGain": 5,
+    "log": ["{hero:이/가} 한계를 넘어 한 단계 성장", "{hero:이/가} {place}에서 숨겨진 힘을 손에 넣음", "{ally}의 도움으로 {hero:이/가} 새 기술을 익힘"] },
+  { "id": "twist", "name": "반전", "desc": "판을 뒤집는다. 연달아 쓰면 피로", "quality": 1.08, "staminaMul": 1.15, "clicheGain": 9,
+    "log": ["{villain}의 배후가 {ally}였다는 반전", "죽은 줄 알았던 {rival:이/가} 돌아옴", "{hero}의 과거에 숨은 비밀이 드러남"] },
+  { "id": "daily", "name": "일상", "desc": "쉬어 가는 아크. 체력 소모가 적다", "quality": 0.93, "staminaMul": 0.65, "clicheGain": 2,
+    "log": ["{hero:과/와} {ally:이/가} 잠시 평온한 나날을 보냄", "{heroine:과/와} {hero}의 관계가 조금 가까워짐", "{hero:이/가} {place}에서 휴식하며 다음을 준비"] },
+  { "id": "intrigue", "name": "음모", "desc": "협상과 권모술수", "quality": 1.02, "staminaMul": 1.05, "clicheGain": 5,
+    "log": ["{hero:이/가} {rival}의 계략을 역이용함", "{villain:이/가} 꾸민 음모의 꼬리를 잡음", "{hero:이/가} 협상으로 {place:을/를} 손에 넣음"] }
+]
