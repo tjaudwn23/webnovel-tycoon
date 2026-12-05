@@ -13,6 +13,10 @@ node scripts/simulate.ts 300   # 판 수 지정
 node scripts/trace.ts skilled SEED   # 한 판의 아크별 흐름 출력
 ```
 
+## 웹 테스트 버전
+
+`main`에 푸시하면 GitHub Actions가 빌드해 GitHub Pages에 배포한다: https://tjaudwn23.github.io/webnovel-tycoon/
+
 ## 구조
 
 | 경로 | 내용 |
