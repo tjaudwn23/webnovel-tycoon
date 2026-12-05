@@ -340,3 +340,6 @@ input[type='range'] { width: 100%; accent-color: var(--red); }
 .toggle.on::after { left: 19px; }
 .pcard.mat { text-align: left; width: 100%; }
 .pcard.mat .fx { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; font-weight: 700; margin-top: 4px; }
+.pcard.mat.chain { border-color: var(--gold); background: #fffaf0; }
+.pcard.mat.chain.on { border-color: var(--red); }
+.chain-label { color: #9a6a00; font-weight: 800; margin-bottom: 3px; }

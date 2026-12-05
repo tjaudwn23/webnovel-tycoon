@@ -101,6 +101,9 @@ export interface CommentContext {
   payoff?: boolean
   milestone?: number | null
   rankUp?: number | null
+  material?: string
+  reused?: boolean
+  chainFrom?: string | null
 }
 
 const KEY_POOL: Record<string, string> = { twist: 'keyTwist', crisis: 'keyCrisis', newchar: 'keyNewchar', declare: 'keyDeclare' }
@@ -126,6 +129,8 @@ export function makeComments(rng: Rng, ctx: CommentContext): Comment[] {
   if (ctx.payoff) add('payoff', 3)
   if (ctx.milestone) add('milestone', 3)
   if (ctx.rankUp) add('rankUp', 2)
+  if (ctx.reused && ctx.material) add('reuse', 3)
+  if (ctx.chainFrom) add('chain', 3)
 
   const total = pools.reduce((a, [, w]) => a + w, 0)
   const pickPool = () => {
@@ -144,6 +149,8 @@ export function makeComments(rng: Rng, ctx: CommentContext): Comment[] {
     keyEp: ctx.keyEp ?? to,
     paidEp: Math.max(1, from - 1),
     rank: ctx.rankUp ?? '',
+    mat: ctx.material ?? '',
+    prev: ctx.chainFrom ?? '',
   }
   const seen = new Set<string>()
   const out: Comment[] = []

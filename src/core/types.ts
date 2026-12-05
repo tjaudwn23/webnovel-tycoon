@@ -67,6 +67,22 @@ export interface ArcMaterialDef {
   fx: ArcFx
   genres?: GenreId[]
   log?: string[]
+  /** 나오는 연재 단계 (없으면 언제나) */
+  stages?: Stage[]
+  /** 고르면 몇 아크 뒤 이어지는 소재 */
+  next?: { id: string; after: number }
+  /** 앞 소재를 골라야만 나오는 후속 소재 */
+  chainOnly?: boolean
+}
+
+export type Stage = 'early' | 'mid' | 'late'
+
+/** 이어질 예정인 후속 소재 */
+export interface PendingChain {
+  id: string
+  from: string
+  ready: number
+  expire: number
 }
 
 export interface CardHand {
@@ -228,6 +244,14 @@ export interface Novel {
   foreshadowArc?: number
   /** 이번 작품에서 이미 본 일반 이벤트 (반복 방지) */
   seenEvents?: string[]
+  /** 최근 아크들에 손에 들어왔던 소재 (반복 방지) */
+  recentOffers?: string[][]
+  /** 이번 작품에서 소재별로 손에 들어온 횟수 */
+  offerCounts?: Record<string, number>
+  /** 이번 작품에서 소재별로 쓴 횟수 */
+  usedMaterials?: Record<string, number>
+  /** 이어질 예정인 후속 소재 */
+  chains?: PendingChain[]
   /** 마지막 악플 이벤트가 뜬 아크 (쿨다운) */
   badCommentArc?: number
   /** 최근 아크 품질 (화면 표시용) */

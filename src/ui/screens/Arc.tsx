@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ARCS, BAL, DIRECTIONS, cardsBySlot, direction, genre, material } from '../../core/data.ts'
-import { estimateStaminaCost, foreshadowRipeness, nextArcRange } from '../../core/engine.ts'
+import { STAGE_NAME, estimateStaminaCost, foreshadowRipeness, materialUses, nextArcRange, reusePenalty, stageOf } from '../../core/engine.ts'
 import type { CardSlot, DirectionId } from '../../core/types.ts'
 import { useStore } from '../../store.ts'
 import { fill, withJosa } from '../../core/josa.ts'
@@ -82,7 +82,10 @@ export function Arc() {
         <h2>
           {from}~{to}화 연재
         </h2>
-        {isKey && <span className="pill red">핵심 화 · {g.keyReason}</span>}
+        <div className="row" style={{ gap: 6 }}>
+          <span className="pill">{STAGE_NAME[stageOf(from)]}</span>
+          {isKey && <span className="pill red">핵심 화 · {g.keyReason}</span>}
+        </div>
       </div>
 
       {tutorialEp1 && (
@@ -143,15 +146,21 @@ export function Arc() {
 
       <div className="card">
         <h3>{isKey ? '나머지 회차' : '이번 아크'} 소재</h3>
-        <p className="tiny muted" style={{ marginTop: -4 }}>아크마다 소재 {offers.length}장이 손에 들어옵니다. 하나를 골라 열 화를 씁니다.</p>
+        <p className="tiny muted" style={{ marginTop: -4 }}>
+          아크마다 소재 {offers.length}장이 손에 들어옵니다. 연재 단계(초반·중반·후반)마다 나오는 소재가 달라지고, 고른 소재가 다음 이야기를 부르기도 합니다.
+        </p>
         <div className="stack" style={{ gap: 8 }}>
           {offers.map((id) => {
             const m = material(id)
             const d = direction(m.dir)
             const fit = gd.directionFit[m.dir] ?? 1
             const same = n.lastDirection === m.dir
+            const chainFrom = m.chainOnly ? (n.chains ?? []).find((c) => c.id === id)?.from : undefined
+            const uses = materialUses(n, id)
+            const pen = reusePenalty(n, id)
             return (
-              <button key={id} className={`pcard mat ${mat === id ? 'on' : ''} ${same ? 'warn' : ''}`} onClick={() => setMat(id)}>
+              <button key={id} className={`pcard mat ${mat === id ? 'on' : ''} ${same ? 'warn' : ''} ${m.chainOnly ? 'chain' : ''}`} onClick={() => setMat(id)}>
+                {chainFrom && <div className="tiny chain-label">🔗 '{material(chainFrom).name}'에서 이어지는 이야기 · 독자 기대감 (하차 감소)</div>}
                 <div className="between">
                   <div className="n">
                     {m.name}
@@ -163,7 +172,13 @@ export function Arc() {
                   </span>
                 </div>
                 <div className="d">{fill(m.desc, n.cast)}</div>
-                <div className="fx">{fxTags(m.fx).map((t) => <span key={t.t} className={t.good ? 'up' : 'down'}>{t.t}</span>)}</div>
+                <div className="fx">
+                  {fxTags(m.fx).map((t) => <span key={t.t} className={t.good ? 'up' : 'down'}>{t.t}</span>)}
+                  {pen > 0 && <span className="down">재탕 {uses + 1}번째 · 품질 −{Math.round(pen * 100)}%</span>}
+                </div>
+                {m.next && materialUses(n, m.next.id) === 0 && (
+                  <div className="tiny muted" style={{ marginTop: 3 }}>🔗 고르면 {m.next.after}아크 뒤 '{material(m.next.id).name}' 이야기가 이어질 수 있음</div>
+                )}
               </button>
             )
           })}

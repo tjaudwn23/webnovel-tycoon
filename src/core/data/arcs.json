@@ -10,7 +10,15 @@
     },
     "log": [
       "{place}에서 열린 대회에서 {hero:이/가} {rival:을/를} 꺾음"
-    ]
+    ],
+    "stages": [
+      "early",
+      "mid"
+    ],
+    "next": {
+      "id": "tournament_final",
+      "after": 1
+    }
   },
   {
     "id": "raid",
@@ -27,6 +35,10 @@
     ],
     "log": [
       "{place} 공략전에서 {hero:이/가} 마지막 일격을 넣음"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -39,6 +51,11 @@
     },
     "log": [
       "{hero:과/와} {rival}의 일대일 결투"
+    ],
+    "stages": [
+      "early",
+      "mid",
+      "late"
     ]
   },
   {
@@ -55,6 +72,10 @@
     ],
     "log": [
       "{place}에서 문파 전쟁이 벌어짐"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -72,6 +93,10 @@
     ],
     "log": [
       "{hero:이/가} {villain}에게 통쾌하게 갚아 줌"
+    ],
+    "stages": [
+      "early",
+      "mid"
     ]
   },
   {
@@ -85,6 +110,11 @@
     },
     "log": [
       "{villain}의 기습으로 {ally:이/가} 쓰러짐"
+    ],
+    "stages": [
+      "early",
+      "mid",
+      "late"
     ]
   },
   {
@@ -102,6 +132,10 @@
     ],
     "log": [
       "{hero:이/가} {place}에서 폐관 수련을 마침"
+    ],
+    "stages": [
+      "early",
+      "mid"
     ]
   },
   {
@@ -119,6 +153,10 @@
     ],
     "log": [
       "{hero}의 레벨이 단숨에 뛰어오름"
+    ],
+    "stages": [
+      "early",
+      "mid"
     ]
   },
   {
@@ -132,7 +170,15 @@
     },
     "log": [
       "{hero:이/가} {place}에서 히든 피스를 손에 넣음"
-    ]
+    ],
+    "stages": [
+      "early",
+      "mid"
+    ],
+    "next": {
+      "id": "piece_awaken",
+      "after": 2
+    }
   },
   {
     "id": "mentor",
@@ -145,7 +191,14 @@
     },
     "log": [
       "{hero:이/가} 은거 고수 {newbie:을/를} 스승으로 모심"
-    ]
+    ],
+    "stages": [
+      "early"
+    ],
+    "next": {
+      "id": "mentor_death",
+      "after": 3
+    }
   },
   {
     "id": "startup",
@@ -161,6 +214,10 @@
     ],
     "log": [
       "{hero:이/가} 새 사업으로 판을 키움"
+    ],
+    "stages": [
+      "early",
+      "mid"
     ]
   },
   {
@@ -178,6 +235,9 @@
     ],
     "log": [
       "{hero:이/가} 승급 시험을 수석으로 통과"
+    ],
+    "stages": [
+      "early"
     ]
   },
   {
@@ -191,7 +251,15 @@
     },
     "log": [
       "{ally}의 정체가 {villain}의 첩자로 밝혀짐"
-    ]
+    ],
+    "stages": [
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "identity_fallout",
+      "after": 1
+    }
   },
   {
     "id": "betrayal",
@@ -204,7 +272,15 @@
     },
     "log": [
       "{ally:이/가} {hero:을/를} 배신함"
-    ]
+    ],
+    "stages": [
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "revenge_oath",
+      "after": 2
+    }
   },
   {
     "id": "time_twist",
@@ -217,6 +293,10 @@
     },
     "log": [
       "{hero:은/는} 회귀가 처음이 아니었음을 알게 됨"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -230,7 +310,15 @@
     },
     "log": [
       "죽은 줄 알았던 {rival:이/가} 돌아옴"
-    ]
+    ],
+    "stages": [
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "reunion",
+      "after": 1
+    }
   },
   {
     "id": "scandal",
@@ -246,6 +334,9 @@
     ],
     "log": [
       "{villain}의 비리가 세상에 폭로됨"
+    ],
+    "stages": [
+      "mid"
     ]
   },
   {
@@ -259,6 +350,11 @@
     },
     "log": [
       "{place} 축제에서 {hero:과/와} {heroine:이/가} 함께 걸음"
+    ],
+    "stages": [
+      "early",
+      "mid",
+      "late"
     ]
   },
   {
@@ -272,7 +368,16 @@
     },
     "log": [
       "{hero:과/와} {heroine} 사이에 묘한 기류가 흐름"
-    ]
+    ],
+    "stages": [
+      "early",
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "confession",
+      "after": 2
+    }
   },
   {
     "id": "cooking",
@@ -285,6 +390,10 @@
     },
     "log": [
       "{hero:이/가} {ally:과/와} 맛집 탐방을 떠남"
+    ],
+    "stages": [
+      "early",
+      "mid"
     ]
   },
   {
@@ -298,6 +407,10 @@
     },
     "log": [
       "{hero:이/가} {place}로 휴가를 떠남"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -311,6 +424,10 @@
     },
     "log": [
       "{ally}의 과거 이야기가 펼쳐짐"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -328,6 +445,10 @@
     ],
     "log": [
       "원탁 회의에서 {hero:이/가} {rival:을/를} 말로 눌러 버림"
+    ],
+    "stages": [
+      "mid",
+      "late"
     ]
   },
   {
@@ -341,7 +462,16 @@
     },
     "log": [
       "{hero:이/가} {villain}의 본거지에 잠입함"
-    ]
+    ],
+    "stages": [
+      "early",
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "escape",
+      "after": 1
+    }
   },
   {
     "id": "succession",
@@ -359,7 +489,15 @@
     ],
     "log": [
       "후계자 자리를 두고 {rival:과/와} {hero:이/가} 맞섬"
-    ]
+    ],
+    "stages": [
+      "mid",
+      "late"
+    ],
+    "next": {
+      "id": "coronation",
+      "after": 2
+    }
   },
   {
     "id": "info_war",
@@ -372,7 +510,15 @@
     },
     "log": [
       "{hero:이/가} {villain}의 약점을 손에 넣음"
-    ]
+    ],
+    "stages": [
+      "early",
+      "mid"
+    ],
+    "next": {
+      "id": "blackmail",
+      "after": 1
+    }
   },
   {
     "id": "alliance",
@@ -385,7 +531,14 @@
     },
     "log": [
       "{hero:이/가} {rival:과/와} 손을 잡음"
-    ]
+    ],
+    "stages": [
+      "mid"
+    ],
+    "next": {
+      "id": "alliance_split",
+      "after": 3
+    }
   },
   {
     "id": "guild_politics",
@@ -401,6 +554,985 @@
     ],
     "log": [
       "{place} 길드 회의에서 {hero:이/가} 판을 흔듦"
+    ],
+    "stages": [
+      "early",
+      "mid"
+    ]
+  },
+  {
+    "id": "first_awakening",
+    "name": "첫 각성",
+    "dir": "growth",
+    "desc": "잠든 힘이 처음 깨어난다. 유입 +",
+    "fx": {
+      "inflow": 0.1,
+      "q": 0.02
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:이/가} 처음으로 힘을 깨우침"
+    ]
+  },
+  {
+    "id": "first_enemy",
+    "name": "첫 악역 응징",
+    "dir": "battle",
+    "desc": "얕보던 놈을 눌러 준다. 사이다",
+    "fx": {
+      "inflow": 0.08,
+      "cliche": 4
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:이/가} 처음 만난 악당을 응징함"
+    ],
+    "next": {
+      "id": "enemy_boss",
+      "after": 2
+    }
+  },
+  {
+    "id": "meet_ally",
+    "name": "동료 영입",
+    "dir": "daily",
+    "desc": "믿을 만한 동료가 생긴다. 팬 +",
+    "fx": {
+      "fans": 120,
+      "retention": 0.001
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{ally:이/가} {hero}의 동료가 됨"
+    ]
+  },
+  {
+    "id": "first_gate",
+    "name": "첫 게이트",
+    "dir": "battle",
+    "desc": "처음 들어가는 던전. 품질 +",
+    "fx": {
+      "q": 0.05,
+      "stamina": 0.1
+    },
+    "stages": [
+      "early"
+    ],
+    "genres": [
+      "hunter"
+    ],
+    "log": [
+      "{hero:이/가} 첫 게이트에 발을 들임"
+    ]
+  },
+  {
+    "id": "sect_entry",
+    "name": "입문 시험",
+    "dir": "growth",
+    "desc": "문파에 들어가기 위한 시험. 하차 감소",
+    "fx": {
+      "retention": 0.002
+    },
+    "stages": [
+      "early"
+    ],
+    "genres": [
+      "murim"
+    ],
+    "log": [
+      "{hero:이/가} {place}의 입문 시험을 통과"
+    ]
+  },
+  {
+    "id": "entrance",
+    "name": "입학식",
+    "dir": "daily",
+    "desc": "새 학교, 새 얼굴들. 팬 +",
+    "fx": {
+      "fans": 100,
+      "q": 0.01
+    },
+    "stages": [
+      "early"
+    ],
+    "genres": [
+      "fantasy"
+    ],
+    "log": [
+      "{hero:이/가} 아카데미 입학식에서 {rival:과/와} 마주침"
+    ]
+  },
+  {
+    "id": "first_day",
+    "name": "입사 첫날",
+    "dir": "intrigue",
+    "desc": "회사에서 살아남기. 품질 +",
+    "fx": {
+      "q": 0.04
+    },
+    "stages": [
+      "early"
+    ],
+    "genres": [
+      "hyeonpan"
+    ],
+    "log": [
+      "{hero:이/가} 입사 첫날부터 판을 흔듦"
+    ]
+  },
+  {
+    "id": "underdog",
+    "name": "무시당하던 날",
+    "dir": "battle",
+    "desc": "모두가 얕봤다. 이제 보여 줄 차례. 하차 감소",
+    "fx": {
+      "retention": 0.003,
+      "stamina": 0.05
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "모두가 비웃던 {hero:이/가} 실력을 드러냄"
+    ]
+  },
+  {
+    "id": "hidden_talent",
+    "name": "숨겨진 재능",
+    "dir": "twist",
+    "desc": "아무도 몰랐던 재능이 드러난다. 유입 +",
+    "fx": {
+      "inflow": 0.09
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero}의 숨겨진 재능이 세상에 드러남"
+    ]
+  },
+  {
+    "id": "first_love",
+    "name": "첫 만남",
+    "dir": "daily",
+    "desc": "{heroine:과/와}의 운명적인 첫 만남",
+    "fx": {
+      "retention": 0.002,
+      "inflow": -0.03
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:과/와} {heroine:이/가} 처음 만남"
+    ],
+    "next": {
+      "id": "first_date",
+      "after": 2
+    }
+  },
+  {
+    "id": "rumor",
+    "name": "소문의 진원지",
+    "dir": "intrigue",
+    "desc": "누가 소문을 퍼뜨렸나. 절단 강화",
+    "fx": {
+      "cliff": 0.03
+    },
+    "stages": [
+      "early",
+      "mid"
+    ],
+    "log": [
+      "{hero:이/가} 소문 뒤에 숨은 {villain:을/를} 찾아냄"
+    ]
+  },
+  {
+    "id": "great_war",
+    "name": "대전쟁",
+    "dir": "battle",
+    "desc": "세력과 세력이 맞붙는다. 품질 +, 체력 소모 큼",
+    "fx": {
+      "q": 0.07,
+      "stamina": 0.2
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{place}에서 대전쟁이 시작됨"
+    ]
+  },
+  {
+    "id": "joint_front",
+    "name": "라이벌과의 공조",
+    "dir": "intrigue",
+    "desc": "{rival:과/와} 손잡는다. 하차 감소",
+    "fx": {
+      "retention": 0.003
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{hero:과/와} {rival:이/가} 잠시 손을 잡음"
+    ]
+  },
+  {
+    "id": "sealed_ruin",
+    "name": "봉인된 유적",
+    "dir": "growth",
+    "desc": "고대의 비밀을 찾아서. 품질 +",
+    "fx": {
+      "q": 0.04,
+      "cliff": 0.02
+    },
+    "stages": [
+      "mid"
+    ],
+    "genres": [
+      "hunter",
+      "fantasy",
+      "murim"
+    ],
+    "log": [
+      "{hero:이/가} 봉인된 유적에 들어감"
+    ],
+    "next": {
+      "id": "ruin_boss",
+      "after": 1
+    }
+  },
+  {
+    "id": "national_match",
+    "name": "국가 대항전",
+    "dir": "battle",
+    "desc": "나라를 대표해 싸운다. 유입 +",
+    "fx": {
+      "inflow": 0.14,
+      "stamina": 0.15
+    },
+    "stages": [
+      "mid",
+      "late"
+    ],
+    "genres": [
+      "hunter",
+      "hyeonpan"
+    ],
+    "log": [
+      "{hero:이/가} 국가 대항전 대표로 나섬"
+    ]
+  },
+  {
+    "id": "org_betrayal",
+    "name": "조직의 배신",
+    "dir": "twist",
+    "desc": "몸담은 조직이 등을 돌린다. 하차 감소",
+    "fx": {
+      "retention": 0.004,
+      "q": -0.02
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{hero}의 조직이 {villain:과/와} 손잡음"
+    ]
+  },
+  {
+    "id": "double_agent",
+    "name": "이중첩자",
+    "dir": "intrigue",
+    "desc": "적진 한가운데서. 절단 강화",
+    "fx": {
+      "cliff": 0.04,
+      "stamina": 0.05
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{hero:이/가} {villain}의 진영에 첩자로 들어감"
+    ]
+  },
+  {
+    "id": "wedding_raid",
+    "name": "결혼식 습격",
+    "dir": "battle",
+    "desc": "축제의 날, 습격이 시작된다. 절단 강화",
+    "fx": {
+      "cliff": 0.05,
+      "cliche": 3
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{ally}의 결혼식에 {villain:이/가} 쳐들어옴"
+    ]
+  },
+  {
+    "id": "hero_falls",
+    "name": "주인공의 패배",
+    "dir": "twist",
+    "desc": "처음으로 진다. 하차 감소, 품질 조금 −",
+    "fx": {
+      "retention": 0.005,
+      "q": -0.03
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{hero:이/가} {villain}에게 처음으로 패배함"
+    ],
+    "next": {
+      "id": "comeback",
+      "after": 1
+    }
+  },
+  {
+    "id": "market_crash",
+    "name": "증시 폭락",
+    "dir": "intrigue",
+    "desc": "위기는 곧 기회. 돈 +",
+    "fx": {
+      "money": 300000,
+      "q": 0.02
+    },
+    "stages": [
+      "mid"
+    ],
+    "genres": [
+      "hyeonpan"
+    ],
+    "log": [
+      "증시 폭락 속에서 {hero:이/가} 기회를 잡음"
+    ]
+  },
+  {
+    "id": "murim_council",
+    "name": "무림맹 회의",
+    "dir": "intrigue",
+    "desc": "정파와 사파의 줄다리기. 품질 +",
+    "fx": {
+      "q": 0.05
+    },
+    "stages": [
+      "mid"
+    ],
+    "genres": [
+      "murim"
+    ],
+    "log": [
+      "무림맹 회의에서 {hero:이/가} 목소리를 냄"
+    ]
+  },
+  {
+    "id": "academy_war",
+    "name": "학원 대항전",
+    "dir": "battle",
+    "desc": "학교의 명예를 걸고. 유입 +",
+    "fx": {
+      "inflow": 0.1
+    },
+    "stages": [
+      "mid"
+    ],
+    "genres": [
+      "fantasy"
+    ],
+    "log": [
+      "{hero:이/가} 학원 대항전에서 {rival:을/를} 꺾음"
+    ]
+  },
+  {
+    "id": "expansion",
+    "name": "세력 확장",
+    "dir": "growth",
+    "desc": "내 편을 늘린다. 팬 +",
+    "fx": {
+      "fans": 180,
+      "q": 0.01
+    },
+    "stages": [
+      "mid"
+    ],
+    "log": [
+      "{hero}의 세력이 {place}까지 뻗어 나감"
+    ]
+  },
+  {
+    "id": "final_boss",
+    "name": "최종 보스전",
+    "dir": "battle",
+    "desc": "모든 것을 건 마지막 싸움. 품질 +, 체력 소모 큼",
+    "fx": {
+      "q": 0.09,
+      "stamina": 0.25
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:과/와} {villain}의 최후의 결전"
+    ]
+  },
+  {
+    "id": "truth_past",
+    "name": "과거의 진실",
+    "dir": "twist",
+    "desc": "모든 일의 시작이 밝혀진다. 유입 +",
+    "fx": {
+      "inflow": 0.12,
+      "cliff": 0.03
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero}의 과거에 숨은 진실이 밝혀짐"
+    ]
+  },
+  {
+    "id": "last_insight",
+    "name": "마지막 깨달음",
+    "dir": "growth",
+    "desc": "한계를 넘어선다. 품질 +",
+    "fx": {
+      "q": 0.06
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} 마지막 경지에 오름"
+    ]
+  },
+  {
+    "id": "farewell",
+    "name": "이별 준비",
+    "dir": "daily",
+    "desc": "떠날 사람과의 시간. 하차 감소",
+    "fx": {
+      "retention": 0.004,
+      "inflow": -0.04
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{ally:이/가} {hero}에게 작별을 고함"
+    ]
+  },
+  {
+    "id": "world_crisis",
+    "name": "세계의 위기",
+    "dir": "battle",
+    "desc": "세상이 무너진다. 유입 +, 상투 쌓임",
+    "fx": {
+      "inflow": 0.13,
+      "cliche": 5
+    },
+    "stages": [
+      "late"
+    ],
+    "genres": [
+      "hunter",
+      "fantasy"
+    ],
+    "log": [
+      "{place}가 무너지기 시작함"
+    ]
+  },
+  {
+    "id": "true_villain",
+    "name": "진짜 흑막",
+    "dir": "twist",
+    "desc": "모든 걸 꾸민 자가 따로 있었다. 절단 강화",
+    "fx": {
+      "cliff": 0.06,
+      "q": 0.02
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "모든 것을 꾸민 진짜 흑막이 드러남"
+    ]
+  },
+  {
+    "id": "successor",
+    "name": "후계자 키우기",
+    "dir": "daily",
+    "desc": "다음 세대를 준비한다. 팬 +",
+    "fx": {
+      "fans": 200,
+      "stamina": -0.1
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} {newbie:을/를} 제자로 받아들임"
+    ]
+  },
+  {
+    "id": "last_deal",
+    "name": "최후의 담판",
+    "dir": "intrigue",
+    "desc": "말 한마디로 끝낸다. 품질 +",
+    "fx": {
+      "q": 0.05,
+      "retention": 0.002
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} {villain:과/와} 마지막 담판을 지음"
+    ]
+  },
+  {
+    "id": "all_out",
+    "name": "총력전",
+    "dir": "battle",
+    "desc": "모든 동료가 모인다. 팬 +, 체력 소모 큼",
+    "fx": {
+      "fans": 200,
+      "stamina": 0.2,
+      "q": 0.03
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero}의 동료들이 모두 모여 싸움"
+    ]
+  },
+  {
+    "id": "peace_day",
+    "name": "평화로운 하루",
+    "dir": "daily",
+    "desc": "폭풍 뒤의 고요. 체력 회복, 상투 감소",
+    "fx": {
+      "stamina": -0.2,
+      "cliche": -5
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} 오랜만에 평화로운 하루를 보냄"
+    ]
+  },
+  {
+    "id": "empire",
+    "name": "제국 건설",
+    "dir": "growth",
+    "desc": "정점에 선다. 돈 +",
+    "fx": {
+      "money": 300000,
+      "q": 0.03
+    },
+    "stages": [
+      "late"
+    ],
+    "genres": [
+      "hyeonpan",
+      "fantasy"
+    ],
+    "log": [
+      "{hero:이/가} 자신만의 제국을 세움"
+    ]
+  },
+  {
+    "id": "revenge_oath",
+    "name": "복수의 맹세",
+    "dir": "battle",
+    "desc": "'배신'에서 이어짐. {ally}에게 갚아 준다",
+    "fx": {
+      "inflow": 0.12,
+      "retention": 0.002
+    },
+    "log": [
+      "{hero:이/가} {ally}에게 복수를 맹세함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "mentor_death",
+    "name": "스승의 죽음",
+    "dir": "twist",
+    "desc": "'스승과의 만남'에서 이어짐. 하차 크게 감소",
+    "fx": {
+      "retention": 0.006,
+      "q": 0.03
+    },
+    "log": [
+      "{hero}의 스승이 {villain}의 손에 쓰러짐"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "confession",
+    "name": "고백",
+    "dir": "daily",
+    "desc": "'썸 타는 회차'에서 이어짐. 팬 +",
+    "fx": {
+      "fans": 250,
+      "retention": 0.003
+    },
+    "log": [
+      "{hero:이/가} {heroine}에게 마음을 고백함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "first_date",
+    "name": "첫 데이트",
+    "dir": "daily",
+    "desc": "'첫 만남'에서 이어짐. 팬 +",
+    "fx": {
+      "fans": 150,
+      "retention": 0.002
+    },
+    "log": [
+      "{hero:과/와} {heroine:이/가} 첫 데이트를 함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "identity_fallout",
+    "name": "정체가 드러난 뒤",
+    "dir": "intrigue",
+    "desc": "'정체 공개'에서 이어짐. 절단 강화",
+    "fx": {
+      "cliff": 0.04,
+      "q": 0.03
+    },
+    "log": [
+      "정체가 드러난 {ally:을/를} 두고 모두가 갈라짐"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "tournament_final",
+    "name": "대회 결승",
+    "dir": "battle",
+    "desc": "'대회·토너먼트'에서 이어짐. 유입 크게 +",
+    "fx": {
+      "inflow": 0.18,
+      "stamina": 0.1
+    },
+    "log": [
+      "{hero:이/가} 대회 결승에서 {rival:과/와} 맞붙음"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "piece_awaken",
+    "name": "히든 피스 각성",
+    "dir": "growth",
+    "desc": "'히든 피스 획득'에서 이어짐. 품질 크게 +",
+    "fx": {
+      "q": 0.08
+    },
+    "log": [
+      "{hero}의 히든 피스가 진짜 힘을 드러냄"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "alliance_split",
+    "name": "동맹 균열",
+    "dir": "twist",
+    "desc": "'동맹 맺기'에서 이어짐. 하차 감소",
+    "fx": {
+      "retention": 0.004,
+      "cliff": 0.03
+    },
+    "log": [
+      "{rival:이/가} 동맹을 깨고 등을 돌림"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "blackmail",
+    "name": "약점 공개",
+    "dir": "intrigue",
+    "desc": "'정보전'에서 이어짐. 유입 +",
+    "fx": {
+      "inflow": 0.12,
+      "q": 0.02
+    },
+    "log": [
+      "{hero:이/가} {villain}의 약점을 세상에 공개함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "reunion",
+    "name": "재회",
+    "dir": "daily",
+    "desc": "'가짜 죽음'에서 이어짐. 하차 크게 감소",
+    "fx": {
+      "retention": 0.005,
+      "fans": 150
+    },
+    "log": [
+      "죽은 줄 알았던 {rival:과/와} {hero:이/가} 재회함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "escape",
+    "name": "탈출극",
+    "dir": "battle",
+    "desc": "'잠입 작전'에서 이어짐. 절단 강화",
+    "fx": {
+      "cliff": 0.05,
+      "inflow": 0.06
+    },
+    "log": [
+      "{hero:이/가} {villain}의 본거지에서 탈출함"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "coronation",
+    "name": "후계 확정",
+    "dir": "intrigue",
+    "desc": "'후계 다툼'에서 이어짐. 팬 +, 품질 +",
+    "fx": {
+      "fans": 200,
+      "q": 0.04
+    },
+    "log": [
+      "{hero:이/가} 마침내 후계자로 인정받음"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "enemy_boss",
+    "name": "배후의 등장",
+    "dir": "battle",
+    "desc": "'첫 악역 응징'에서 이어짐. 하차 감소",
+    "fx": {
+      "retention": 0.003,
+      "q": 0.03
+    },
+    "log": [
+      "응징당한 악당 뒤에서 {villain:이/가} 모습을 드러냄"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "ruin_boss",
+    "name": "유적의 수호자",
+    "dir": "battle",
+    "desc": "'봉인된 유적'에서 이어짐. 품질 +",
+    "fx": {
+      "q": 0.06,
+      "stamina": 0.1
+    },
+    "log": [
+      "유적의 수호자가 깨어나 {hero:을/를} 막아섬"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "comeback",
+    "name": "재기",
+    "dir": "growth",
+    "desc": "'주인공의 패배'에서 이어짐. 유입 크게 +",
+    "fx": {
+      "inflow": 0.16,
+      "q": 0.03
+    },
+    "log": [
+      "패배를 딛고 {hero:이/가} 다시 일어섬"
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "fake_weak",
+    "name": "약한 척의 끝",
+    "dir": "twist",
+    "desc": "실력을 숨겨 왔다. 유입 +",
+    "fx": {
+      "inflow": 0.08,
+      "cliff": 0.02
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "약한 척하던 {hero:이/가} 본모습을 드러냄"
+    ]
+  },
+  {
+    "id": "regress_reason",
+    "name": "회귀의 이유",
+    "dir": "twist",
+    "desc": "왜 돌아왔는지 밝혀진다. 절단 강화",
+    "fx": {
+      "cliff": 0.05
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:이/가} 돌아온 이유가 밝혀짐"
+    ]
+  },
+  {
+    "id": "suspicious_ally",
+    "name": "수상한 조력자",
+    "dir": "twist",
+    "desc": "도와주는 이유가 뭘까. 하차 감소",
+    "fx": {
+      "retention": 0.003,
+      "q": -0.01
+    },
+    "stages": [
+      "early",
+      "mid"
+    ],
+    "log": [
+      "{ally}의 수상한 행동이 포착됨"
+    ]
+  },
+  {
+    "id": "family_secret",
+    "name": "가문의 비밀",
+    "dir": "twist",
+    "desc": "핏줄에 숨은 비밀. 품질 +",
+    "fx": {
+      "q": 0.04,
+      "stamina": 0.05
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero}의 가문에 숨은 비밀이 드러남"
+    ]
+  },
+  {
+    "id": "transcend",
+    "name": "초월",
+    "dir": "growth",
+    "desc": "인간의 한계를 넘는다. 유입 +",
+    "fx": {
+      "inflow": 0.1,
+      "stamina": 0.1
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} 마침내 초월의 경지에 듦"
+    ]
+  },
+  {
+    "id": "legacy_skill",
+    "name": "전설의 계승",
+    "dir": "growth",
+    "desc": "전설의 힘을 이어받는다. 품질 +",
+    "fx": {
+      "q": 0.05,
+      "cliche": 3
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} 전설의 기술을 계승함"
+    ]
+  },
+  {
+    "id": "final_form",
+    "name": "마지막 진화",
+    "dir": "growth",
+    "desc": "최종 형태로. 절단 강화",
+    "fx": {
+      "cliff": 0.04,
+      "q": 0.02
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero}의 힘이 마지막 형태로 진화함"
+    ]
+  },
+  {
+    "id": "old_debts",
+    "name": "오래된 빚",
+    "dir": "intrigue",
+    "desc": "과거의 인연을 정리한다. 하차 감소",
+    "fx": {
+      "retention": 0.003
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} {rival:과/와}의 오래된 빚을 청산함"
+    ]
+  },
+  {
+    "id": "puppet_master",
+    "name": "판을 짠 자",
+    "dir": "intrigue",
+    "desc": "보이지 않던 손을 찾아낸다. 절단 강화",
+    "fx": {
+      "cliff": 0.04
+    },
+    "stages": [
+      "late"
+    ],
+    "log": [
+      "{hero:이/가} 모든 판을 짠 자의 흔적을 쫓음"
+    ]
+  },
+  {
+    "id": "first_deal",
+    "name": "첫 거래",
+    "dir": "intrigue",
+    "desc": "처음으로 판을 흔든다. 돈 +",
+    "fx": {
+      "money": 200000,
+      "q": 0.01
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:이/가} 첫 거래에서 {rival:을/를} 앞지름"
+    ]
+  },
+  {
+    "id": "recruit_test",
+    "name": "실력 검증",
+    "dir": "intrigue",
+    "desc": "누구를 데려갈지 고른다. 구성 +",
+    "fx": {
+      "structure": 2
+    },
+    "stages": [
+      "early"
+    ],
+    "log": [
+      "{hero:이/가} 동료가 될 사람들을 시험함"
     ]
   }
 ]

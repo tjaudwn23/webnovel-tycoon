@@ -9,7 +9,7 @@ import {
   composeTitle, makeCast, makeComments, nickname, plotLine, randomTitle, titleCtr,
 } from './text.ts'
 import type {
-  ArcFx, ArcPlan, ArcResult, Cause, CardHand, CardSlot, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
+  ArcFx, ArcPlan, ArcResult, Cause, CardHand, CardSlot, PendingChain, Stage, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
   PlotLine, ReaderRequest, Stats,
 } from './types.ts'
 
@@ -301,15 +301,43 @@ export function prepareArc(prev: GameState): GameState {
   return s
 }
 
-/** 이번 아크에 고를 수 있는 소재: 방향이 서로 다른 것으로 BAL.hand.arcs장 */
+/** 연재 단계: 초반(~100화) · 중반(~200화) · 후반 */
+export function stageOf(ep: number): Stage {
+  return ep <= BAL.stages.early ? 'early' : ep <= BAL.stages.mid ? 'mid' : 'late'
+}
+
+export const STAGE_NAME: Record<Stage, string> = { early: '초반부', mid: '중반부', late: '후반부' }
+
+/** 지금 이어질 수 있는 후속 소재 */
+export function readyChain(n: Novel): PendingChain | null {
+  const arc = arcIndex(n)
+  return (n.chains ?? []).find((c) => c.ready <= arc && arc <= c.expire) ?? null
+}
+
+/**
+ * 이번 아크에 고를 수 있는 소재: 방향이 서로 다른 것으로 BAL.hand.arcs장.
+ * 연재 단계에 맞는 소재만 나오고, 최근 아크에 나왔던 소재는 되도록 빼고, 이어질 후속 소재가 있으면 먼저 넣는다.
+ */
 function dealArcOffers(s: GameState, r: Rng): string[] {
   const n = s.novel!
   const g = n.plan.genre
-  const pool = r.shuffle(ARCS.filter((a) => !a.genres || a.genres.includes(g)))
+  const [from] = nextArcRange(n)
+  const stage = stageOf(from)
+  const recent = new Set((n.recentOffers ?? []).flat())
+  const seen = n.offerCounts ?? {}
+  const all = r.shuffle(ARCS.filter((a) => !a.chainOnly && (!a.genres || a.genres.includes(g)) && (!a.stages || a.stages.includes(stage))))
+  // 덱처럼: 이번 작품에서 덜 나온 소재부터, 같으면 최근에 안 나온 것부터
+  const rank = (id: string) => (seen[id] ?? 0) * 2 + (recent.has(id) ? 1 : 0)
+  const pool = all.map((a, i) => ({ a, k: rank(a.id) * 1000 + i })).sort((x, y) => x.k - y.k).map((x) => x.a)
   const out: string[] = []
   const dirs = new Set<DirectionId>()
+  const chain = readyChain(n)
+  if (chain) {
+    out.push(chain.id)
+    dirs.add(material(chain.id).dir)
+  }
   // 숙성된 떡밥이 있으면 반전 소재가 나올 확률을 높인다
-  if (n.foreshadow && foreshadowRipeness(n) >= 1 && r.chance(0.6)) {
+  if (!dirs.has('twist') && n.foreshadow && foreshadowRipeness(n) >= 1 && r.chance(0.6)) {
     const t = pool.find((a) => a.dir === 'twist')
     if (t) { out.push(t.id); dirs.add('twist') }
   }
@@ -319,7 +347,20 @@ function dealArcOffers(s: GameState, r: Rng): string[] {
     out.push(a.id)
     dirs.add(a.dir)
   }
+  n.recentOffers = [...(n.recentOffers ?? []), out].slice(-BAL.hand.cooldown)
+  n.offerCounts = { ...seen }
+  for (const id of out) n.offerCounts[id] = (n.offerCounts[id] ?? 0) + 1
   return out
+}
+
+/** 이 소재를 이번 작품에서 이미 몇 번 썼는지 */
+export function materialUses(n: Novel, id: string): number {
+  return n.usedMaterials?.[id] ?? 0
+}
+
+/** 같은 소재를 또 쓰면 깎이는 품질 비율 */
+export function reusePenalty(n: Novel, id: string): number {
+  return Math.min(BAL.reuse.max, BAL.reuse.perUse * materialUses(n, id))
 }
 
 /** 핵심 화 카드 손패: 슬롯마다 BAL.hand.cards장. 튜토리얼 1화는 기본 카드가 꼭 들어간다 */
@@ -637,6 +678,9 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const mat = plan.material ? material(plan.material) : null
   if (mat) plan = { ...plan, direction: mat.dir }
   const mfx: ArcFx = mat?.fx ?? {}
+  const reuse = mat ? reusePenalty(n, mat.id) : 0
+  const reuseCount = mat ? materialUses(n, mat.id) : 0
+  const chainHit = mat?.chainOnly ? (n.chains ?? []).find((c) => c.id === mat.id) ?? null : null
   const noise = useRng(s, 'rngNoise', (r) => r.normal(1, BAL.quality.noise))
   // 떡밥: 깔면 이번 품질 조금 −, 반전 아크에서 회수하면 크게 +
   const F = BAL.foreshadow
@@ -644,7 +688,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const planting = !!plan.foreshadow && plan.direction !== 'twist' && !n.foreshadow
   const ripeness = payoff ? foreshadowRipeness(n) : 0
   const payoffMul = 1 + (F.payoffQuality - 1) * ripeness
-  const q = baseQuality(s, length, plan.direction) * noise * payoffMul * (planting ? F.plantCost : 1) * (1 + (mfx.q ?? 0))
+  const q = baseQuality(s, length, plan.direction) * noise * payoffMul * (planting ? F.plantCost : 1) * (1 + (mfx.q ?? 0)) * (1 - reuse)
   const req = s.readerRequest ?? null
   const requestMet = req ? req.direction === plan.direction : null
   base.requestMet = requestMet
@@ -654,7 +698,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const { fit, buzz } = novelFit(n.plan)
   const aCliff = autoCliff(s) + F.payoffCliff * ripeness + (mfx.cliff ?? 0)
   const R = BAL.retention
-  const reqRetention = (requestMet ? BAL.request.retention : 0) + (mfx.retention ?? 0)
+  const reqRetention = (requestMet ? BAL.request.retention : 0) + (mfx.retention ?? 0) + (chainHit ? BAL.chain.retention : 0)
 
   // 장기 연재 피로: 회차가 쌓일수록 하차가 조금씩 늘어난다
   const seriesFatigue = R.fatiguePerEp * n.episodes
@@ -690,6 +734,8 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
     if (mfx.retention) parts.push(mfx.retention > 0 ? '하차 감소' : '하차 증가')
     if (mfx.cliff) parts.push('절단 강화')
     const good = (mfx.q ?? 0) + (mfx.inflow ?? 0) + (mfx.retention ?? 0) * 20 + (mfx.cliff ?? 0) >= 0
+    if (chainHit) causes.push({ text: `'${material(chainHit.from).name}'에서 이어진 이야기 · 독자 기대감, 하차 감소`, good: true, weight: 22 })
+    if (reuse > 0) causes.push({ text: `'${mat.name}' 재탕 (${reuseCount + 1}번째) · 품질 −${Math.round(reuse * 100)}%`, good: false, weight: Math.round(reuse * 100) + 4 })
     if (parts.length) causes.push({ text: `소재 '${mat.name}' · ${parts.join(', ')}`, good, weight: 8 + Math.round(Math.abs((mfx.q ?? 0) + (mfx.inflow ?? 0)) * 100) })
   }
 
@@ -820,6 +866,19 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   }
   s.cliche = clamp(s.cliche + gain * gainMul - decay, 0, 100)
   n.lastDirection = plan.direction
+  // 소재 기록과 이어지는 이야기
+  if (mat) {
+    n.usedMaterials = { ...(n.usedMaterials ?? {}), [mat.id]: reuseCount + 1 }
+    let chains = (n.chains ?? []).filter((c) => c.id !== mat.id && c.expire > arc)
+    if (mat.next && !chains.some((c) => c.id === mat.next!.id) && materialUses(n, mat.next.id) === 0) {
+      const ready = arc + mat.next.after
+      chains = [...chains, { id: mat.next.id, from: mat.id, ready, expire: ready + BAL.chain.window } satisfies PendingChain]
+    }
+    n.chains = chains
+    if (chainHit) notes.push(`'${material(chainHit.from).name}'에서 깔아 둔 이야기가 ${withJosa(`'${mat.name}'`, '으로/로')} 이어졌다`)
+  } else {
+    n.chains = (n.chains ?? []).filter((c) => c.expire > arc)
+  }
   if (payoff) {
     n.foreshadow = false
     notes.push('깔아 둔 떡밥을 반전으로 회수했다!')
@@ -896,6 +955,9 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
       requestMet,
       payoff,
       milestone,
+      material: mat?.name,
+      reused: reuse > 0,
+      chainFrom: chainHit ? material(chainHit.from).name : null,
       rankUp: base.overtook.length > 0 && n.rank !== null && n.rank <= 20 ? n.rank : null,
     })
   })

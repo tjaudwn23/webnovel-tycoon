@@ -147,6 +147,19 @@
   "hand": {
     "arcs": 3,
     "cards": 3,
-    "titleWords": 7
+    "titleWords": 7,
+    "cooldown": 3
+  },
+  "stages": {
+    "early": 100,
+    "mid": 200
+  },
+  "reuse": {
+    "perUse": 0.03,
+    "max": 0.09
+  },
+  "chain": {
+    "retention": 0.002,
+    "window": 2
   }
 }

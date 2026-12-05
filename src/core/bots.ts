@@ -2,7 +2,7 @@
 import { ARCS, BAL, CARDS, DIRECTIONS, GENRES, ITEMS, TROPES, cardsBySlot, direction, eventDef, genre, material, origin } from './data.ts'
 import {
   buyItem, buyStat, canBuyItem, cardEffect, completeNovel, estimateStaminaCost, foreshadowRipeness, monthlyCost, playArc, playerScore, prepareArc,
-  resolveEvent, startNovel, statPrice, titleOffer,
+  resolveEvent, reusePenalty, startNovel, statPrice, titleOffer,
 } from './engine.ts'
 import { Rng } from './rng.ts'
 import { titleCtr } from './text.ts'
@@ -162,6 +162,9 @@ export const skilledBot: Bot = {
       if (m.dir === 'twist' && n.lastDirection === 'twist') v -= 0.12
       if (m.dir === 'twist' && ripe) v += 0.16
       if (req && req.direction === m.dir) v += 0.08
+      if (m.chainOnly) v += 0.1
+      if (m.next) v += 0.02
+      v -= reusePenalty(n, id) * 1.2
       return v
     }
     let pick = [...offers].sort((a, b) => score(b) - score(a))[0]
