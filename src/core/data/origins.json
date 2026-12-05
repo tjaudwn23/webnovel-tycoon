@@ -12,7 +12,7 @@
       "structure": 13,
       "speed": 12
     },
-    "livingCost": 1640000,
+    "livingCost": 1720000,
     "contestBonus": 0,
     "events": [
       "ex_colleague",
@@ -32,7 +32,7 @@
       "structure": 11,
       "speed": 16
     },
-    "livingCost": 830000,
+    "livingCost": 870000,
     "contestBonus": 0,
     "events": [
       "exam_week",
@@ -52,7 +52,7 @@
       "structure": 17,
       "speed": 11
     },
-    "livingCost": 1260000,
+    "livingCost": 1320000,
     "contestBonus": 0,
     "events": [
       "old_readers",
@@ -72,7 +72,7 @@
       "structure": 13,
       "speed": 9
     },
-    "livingCost": 1770000,
+    "livingCost": 1860000,
     "contestBonus": 0,
     "events": [
       "kid_sick",
@@ -92,7 +92,7 @@
       "structure": 14,
       "speed": 10
     },
-    "livingCost": 1140000,
+    "livingCost": 1200000,
     "contestBonus": 0.15,
     "events": [
       "editor_call",

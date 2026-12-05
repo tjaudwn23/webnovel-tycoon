@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BAL, genre } from '../../core/data.ts'
-import { canCompleteEarly, monthlyCost } from '../../core/engine.ts'
+import { canCompleteEarly, monthlyCost, rivalInfo } from '../../core/engine.ts'
 import { useStore } from '../../store.ts'
 import { CoverArt } from '../components/CoverArt.tsx'
 import { Sparkline } from '../components/Sparkline.tsx'
@@ -83,6 +83,8 @@ export function Home() {
           <Sparkline data={n.readerHistory} />
         </div>
       </div>
+
+      <RivalCard />
 
       {done ? (
         <button className="btn green block big-cta" onClick={complete}>🎉 {BAL.totalEpisodes}화 완결! 결산 보기</button>
@@ -168,6 +170,37 @@ function Completed() {
           <span className="pill gold">{c.honor}</span>
         </div>
       ))}
+    </div>
+  )
+}
+
+function RivalCard() {
+  const g = useStore((s) => s.game)!
+  const { above, below } = rivalInfo(g)
+  if (!above && !below) return null
+  const unit = g.novel && g.novel.episodes >= g.novel.paidStart ? '결제 독자' : '독자'
+  return (
+    <div className="card rival">
+      {above ? (
+        <div>
+          <div className="tiny muted">🎯 라이벌 (바로 위 순위)</div>
+          <div className="between">
+            <b className="t">{above.title}</b>
+            <span className="small down num">{unit} {num(above.gap)}명 차이</span>
+          </div>
+        </div>
+      ) : (
+        <div className="small" style={{ fontWeight: 800, color: 'var(--gold)' }}>👑 장르 1위를 지키는 중</div>
+      )}
+      {below && (
+        <div style={{ marginTop: 8 }}>
+          <div className="tiny muted">🏃 추격자 (바로 아래 순위)</div>
+          <div className="between">
+            <span className="t small">{below.title}</span>
+            <span className="small up num">{num(below.gap)}명 앞섬</span>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,16 +1,16 @@
 // 게임 규칙. 프레임워크와 무관한 순수 함수들이고, 상태를 복사해 새 상태를 돌려준다.
 // UI(React)와 자동 플레이 시뮬레이터(Node)가 같은 코드를 쓴다.
 import {
-  BAL, EVENTS, GENRE_IDS, ORIGINS, TEXT, TROPES, card, cardsBySlot, direction, eventDef, genre, item, origin, trope,
+  BAL, DIRECTIONS, EVENTS, GENRE_IDS, ORIGINS, TEXT, TROPES, card, cardsBySlot, direction, eventDef, genre, item, origin, trope,
 } from './data.ts'
-import { fill } from './josa.ts'
+import { fill, withJosa } from './josa.ts'
 import { Rng, hashSeed } from './rng.ts'
 import {
-  composeTitle, makeCast, makeComments, plotLine, randomTitle, titleCtr,
+  composeTitle, makeCast, makeComments, nickname, plotLine, randomTitle, titleCtr,
 } from './text.ts'
 import type {
-  ArcPlan, ArcResult, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
-  PlotLine, Stats,
+  ArcPlan, ArcResult, Cause, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
+  PlotLine, ReaderRequest, Stats,
 } from './types.ts'
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -37,9 +37,13 @@ export function topScore(g: GenreId): number {
 }
 
 function makeCompetitor(s: GameState, r: Rng, g: GenreId, score: number): Competitor {
+  // 같은 장르 안에서 제목이 겹치지 않게 몇 번 다시 뽑는다
+  const taken = new Set((s.competitors[g] ?? []).map((c) => c.title))
+  let title = randomTitle(r, g)
+  for (let i = 0; i < 12 && taken.has(title); i++) title = randomTitle(r, g)
   return {
     id: ++s.competitorSeq,
-    title: randomTitle(r, g),
+    title,
     score,
     age: r.int(0, 20),
     life: r.int(22, 45),
@@ -92,6 +96,7 @@ export function newGame(seed: string, penName: string, originId = rollOrigin(see
   useRng(s, 'rngEvent', (r) => {
     for (const g of GENRE_IDS) {
       const list: Competitor[] = []
+      s.competitors[g] = list
       for (let i = 0; i < BAL.competitorsPerGenre; i++) {
         const score = topScore(g) * Math.pow(i + 1, -BAL.competitorDecay) * Math.exp(r.normal(0, 0.12))
         list.push(makeCompetitor(s, r, g, score))
@@ -240,8 +245,8 @@ export function prepareArc(prev: GameState): GameState {
   const arc = arcIndex(n)
   const ev = BAL.events
 
-  const rolls = useRng(s, 'rngEvent', (r) => [r.next(), r.next(), r.next(), r.next(), r.state] as const)
-  const r = new Rng(rolls[4] ^ 0x9e3779b9)
+  const rolls = useRng(s, 'rngEvent', (r) => [r.next(), r.next(), r.next(), r.next(), r.next(), r.state] as const)
+  const r = new Rng(rolls[5] ^ 0x9e3779b9)
 
   let eventId: string | null = null
   const minCost = estimateStaminaCost(s, BAL.length.min, 'daily')
@@ -264,6 +269,14 @@ export function prepareArc(prev: GameState): GameState {
   if (from === 1) keyReason = '1화 (첫인상)'
   else if (n.paidStart >= from && n.paidStart <= to) keyReason = `${n.paidStart}화 (유료 전환)`
   else if (n.contestDeadlineEp && n.contestDeadlineEp >= from && n.contestDeadlineEp <= to) keyReason = '공모전 마감 화'
+  else {
+    const m = milestoneIn(from, to)
+    if (m) keyReason = `${m}화 (기념화)`
+  }
+
+  // 독자 요청: 이번 아크에 이 방향을 고르면 보너스
+  s.readerRequest = null
+  if (from > 1 && rolls[4] < BAL.request.chance) s.readerRequest = makeRequest(s, r)
 
   if (eventId) {
     if (eventId === 'ip_deal') n.ipOffered = true
@@ -276,6 +289,42 @@ export function prepareArc(prev: GameState): GameState {
   s.keyReason = keyReason
   s.arcReady = true
   return s
+}
+
+/** 떡밥 숙성도 0~1: 깐 뒤 지난 아크 수 / 숙성 기간 */
+export function foreshadowRipeness(n: Novel): number {
+  if (!n.foreshadow || n.foreshadowArc === undefined) return 0
+  return clamp((arcIndex(n) - n.foreshadowArc) / BAL.foreshadow.ripenArcs, 0, 1)
+}
+
+/** 100화·200화 같은 기념 회차 */
+export function milestoneIn(from: number, to: number): number | null {
+  for (const m of BAL.milestones) if (m >= from && m <= to) return m
+  return null
+}
+
+function makeRequest(s: GameState, r: Rng): ReaderRequest {
+  const n = s.novel!
+  const options = DIRECTIONS.map((d) => d.id).filter((d) => d !== n.lastDirection)
+  const dir = r.pick(options)
+  const pool = (TEXT.requests as Record<string, string[]>)[dir]
+  return { direction: dir, nick: nickname(r), text: fill(r.pick(pool), { ...n.cast, genre: genre(n.plan.genre).name }) }
+}
+
+/** 장르 랭킹에서 내 바로 위(라이벌)와 바로 아래(추격자) */
+export function rivalInfo(s: GameState): { above: { title: string; gap: number } | null; below: { title: string; gap: number } | null } {
+  const n = s.novel
+  if (!n || n.episodes === 0) return { above: null, below: null }
+  const me = playerScore(n)
+  const mul = leagueMul(s)
+  const list = s.competitors[n.plan.genre].map((c) => ({ title: c.title, score: c.score * mul })).sort((a, b) => a.score - b.score)
+  const above = list.find((c) => c.score > me) ?? null
+  const below = [...list].reverse().find((c) => c.score <= me) ?? null
+  const toReaders = (x: number) => Math.ceil(x / (n.episodes >= n.paidStart ? BAL.paid.scoreMul : 1))
+  return {
+    above: above ? { title: above.title, gap: toReaders(above.score - me) } : null,
+    below: below ? { title: below.title, gap: toReaders(me - below.score) } : null,
+  }
 }
 
 function applyEffects(s: GameState, e: EventEffects, data?: Record<string, string | number>) {
@@ -350,7 +399,7 @@ export function baseQuality(s: GameState, length: number, dir: DirectionId): num
   for (const id of s.items) v *= 1 + (item(id).effects.quality ?? 0)
   if (s.stamina < q.lowStamina) v *= q.lowStaminaMul
   if (s.cliche >= BAL.cliche.badThreshold) v *= q.clicheHighMul
-  if (n.lastDirection === dir) v *= Math.pow(q.repeatMul, Math.min(3, n.directionStreak))
+  if (n.lastDirection === dir) v *= Math.pow(q.repeatMul, Math.min(3, n.directionStreak + 1))
   // 반전은 연달아 쓰면 더 크게 깎인다
   if (dir === 'twist' && n.lastDirection === 'twist') v *= 0.9
   return v * s.qualityMulNext
@@ -402,14 +451,15 @@ export function playerScore(n: Novel): number {
   return n.readers * (paid ? BAL.paid.scoreMul : 1)
 }
 
-function updateCompetitors(s: GameState, r: Rng) {
+function updateCompetitors(s: GameState, r: Rng, focus?: GenreId): string[] {
+  const news: string[] = []
   for (const g of GENRE_IDS) {
     const list = s.competitors[g]
     for (let i = 0; i < list.length; i++) {
       const c = list[i]
       c.age += 1
       c.trend = clamp(c.trend + r.normal(0, 0.25), -1.5, 1.5)
-      c.score *= Math.exp(r.normal(c.trend * 0.03 - 0.005, 0.07))
+      c.score *= Math.exp(r.normal(c.trend * 0.03 - 0.005, BAL.competitorVolatility))
       // 연재가 끝난 작품은 신작으로 교체
       if (c.age >= c.life) {
         const score = topScore(g) * Math.exp(r.range(Math.log(0.02), Math.log(0.45)))
@@ -419,10 +469,31 @@ function updateCompetitors(s: GameState, r: Rng) {
     }
     // 랭킹 상단이 너무 비거나 뭉치지 않도록 1위권 상한·하한 유지
     list.sort((a, b) => b.score - a.score)
+    // 랭킹 이변: 내 장르의 상위권 작품 하나가 급상승하거나 급락한다
+    if (g === focus && r.next() < BAL.shock.chance) {
+      const idx = r.int(0, Math.min(list.length, BAL.shock.topN) - 1)
+      const c = list[idx]
+      if (r.chance(0.5)) {
+        c.score *= BAL.shock.surge
+        c.trend = 1
+        news.push(`📈 ${withJosa(`'${c.title}'`, '이/가')} ${r.pick(TEXT.shockUp)} 급상승`)
+      } else {
+        c.score *= BAL.shock.crash
+        c.trend = -1
+        news.push(`📉 ${withJosa(`'${c.title}'`, '이/가')} ${r.pick(TEXT.shockDown)} 급락`)
+      }
+      list.sort((a, b) => b.score - a.score)
+    }
     const top = topScore(g)
     if (list[0].score < top * 0.75) list[0].score = top * r.range(0.8, 0.95)
     if (list[0].score > top * 1.35) list[0].score = top * 1.3
   }
+  return news
+}
+
+function competitorsAbove(s: GameState, g: GenreId, score: number): Map<number, string> {
+  const mul = leagueMul(s)
+  return new Map(s.competitors[g].filter((c) => c.score * mul > score).map((c) => [c.id, c.title]))
 }
 
 function chargeLiving(s: GameState, notes: string[]): number {
@@ -466,7 +537,10 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
     fromEp: from, toEp: to, skipped: false, quality: 0, retention: 0, readersBefore, readersAfter: readersBefore,
     views: 0, newFavorites: 0, revenue: 0, rankBefore, rankAfter: rankBefore, comments: [], plot: [], notes,
     staminaUsed: 0, livingCost: 0, keyEpisode: null, paidSwitched: false, completed: false, bankrupt: false,
+    causes: [], overtook: [], overtakenBy: [], news: [], requestMet: null, payoff: false,
   }
+  const scoreBefore = playerScore(n)
+  const aboveBefore = competitorsAbove(s, n.plan.genre, scoreBefore)
 
   // 휴재
   if (s.skipNextArc) {
@@ -475,9 +549,10 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
     base.skipped = true
     base.toEp = n.episodes
     notes.push('휴재 공지를 올리고 한 아크를 쉬었다')
-    useRng(s, 'rngNoise', (r) => updateCompetitors(s, r))
+    base.news = useRng(s, 'rngNoise', (r) => updateCompetitors(s, r, n.plan.genre))
     n.rank = rankOf(s, n.plan.genre, playerScore(n))
     base.rankAfter = n.rank
+    base.causes = [{ text: '휴재 · 독자 일부가 떠남', good: false, weight: 12 }]
     n.rankHistory.push(n.rank)
     n.readerHistory.push(Math.round(n.readers))
     base.livingCost = chargeLiving(s, notes)
@@ -493,25 +568,38 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
     if (from === 1) keyEp = 1
     else if (n.paidStart >= from && n.paidStart <= to) keyEp = n.paidStart
     else if (n.contestDeadlineEp && n.contestDeadlineEp >= from && n.contestDeadlineEp <= to) keyEp = n.contestDeadlineEp
-    else keyEp = from
+    else keyEp = milestoneIn(from, to) ?? from
   }
+  const milestone = keyEp !== null && BAL.milestones.includes(keyEp) ? keyEp : null
   base.keyEpisode = keyEp
   const cards = isKey ? (plan.cards ?? defaultCards(s)) : null
   const fx = cards ? cardEffect(s, cards) : null
 
   const length = clamp(Math.round(plan.length), BAL.length.min, BAL.length.max)
   const noise = useRng(s, 'rngNoise', (r) => r.normal(1, BAL.quality.noise))
-  const q = baseQuality(s, length, plan.direction) * noise
+  // 떡밥: 깔면 이번 품질 조금 −, 반전 아크에서 회수하면 크게 +
+  const F = BAL.foreshadow
+  const payoff = plan.direction === 'twist' && !!n.foreshadow
+  const planting = !!plan.foreshadow && plan.direction !== 'twist' && !n.foreshadow
+  const ripeness = payoff ? foreshadowRipeness(n) : 0
+  const payoffMul = 1 + (F.payoffQuality - 1) * ripeness
+  const q = baseQuality(s, length, plan.direction) * noise * payoffMul * (planting ? F.plantCost : 1)
+  const req = s.readerRequest ?? null
+  const requestMet = req ? req.direction === plan.direction : null
+  base.requestMet = requestMet
+  base.payoff = payoff
+  const causes: Cause[] = qualityCauses(s, length, plan.direction, { payoff, planting, payoffMul })
   const keyQ = fx ? q * fx.devQ : q
   const { fit, buzz } = novelFit(n.plan)
-  const aCliff = autoCliff(s)
+  const aCliff = autoCliff(s) + F.payoffCliff * ripeness
   const R = BAL.retention
+  const reqRetention = requestMet ? BAL.request.retention : 0
 
   // 장기 연재 피로: 회차가 쌓일수록 하차가 조금씩 늘어난다
   const seriesFatigue = R.fatiguePerEp * n.episodes
   const retentionFor = (quality: number, cliff: number) => {
     let r = R.base + R.quality * Math.tanh((quality - 1) * 1.5) + R.cliff * (cliff - 1) + R.fit * (fit - 1)
-    r += s.retentionAddNext - seriesFatigue
+    r += s.retentionAddNext - seriesFatigue + reqRetention
     if (s.cliche >= BAL.cliche.badThreshold) r += R.clicheHigh
     return clamp(r, R.min, R.max)
   }
@@ -530,6 +618,30 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   if (n.inflowArcs > 0) inflow *= n.inflowMul
   // 품질 좋은 작품은 입소문으로 조금 더 들어온다
   inflow *= 0.85 + 0.15 * clamp(q, 0.5, 1.6)
+  if (requestMet) inflow *= BAL.request.inflow
+  if (milestone) inflow *= BAL.milestoneInflow
+
+  // 결과의 이유: 유지율·유입 쪽
+  {
+    const hz = (d: number) => Math.round((Math.abs(d) / (1 - R.base)) * 100)
+    const c = fx?.cliff ?? aCliff
+    const cliffName = fx ? `'${card(cards![2]).name}'` : '구성 솜씨'
+    if (c >= 1.08) causes.push({ text: `${cliffName} 절단 · 다음 화 하차 −${hz(R.cliff * (c - 1))}%`, good: true, weight: hz(R.cliff * (c - 1)) })
+    else if (c < 1) causes.push({ text: `절단 없이 끝냄 · 다음 화 하차 +${hz(R.cliff * (1 - c))}%`, good: false, weight: hz(R.cliff * (1 - c)) })
+    if (fit >= 1.2) causes.push({ text: `장르 정석 조합 · 하차 −${hz(R.fit * (fit - 1))}%`, good: true, weight: hz(R.fit * (fit - 1)) })
+    else if (fit < 1) causes.push({ text: `장르와 엇갈린 조합 · 하차 +${hz(R.fit * (1 - fit))}%`, good: false, weight: hz(R.fit * (1 - fit)) })
+    if (seriesFatigue >= 0.002) causes.push({ text: `장기 연재 피로 · 하차 +${hz(seriesFatigue)}%`, good: false, weight: hz(seriesFatigue) })
+    if (trendOn) causes.push({ text: `유행 트로프 #${s.trendTrope} · 유입 +${Math.round((I.trendMul - 1) * 100)}%`, good: true, weight: 25 })
+    if (n.rank && n.rank <= I.rankCut) {
+      const share = Math.round(((I.rankK / (n.rank + I.rankOffset)) / exposure) * 100)
+      causes.push({ text: `랭킹 ${n.rank}위 메인 노출 · 유입의 ${share}%`, good: true, weight: share })
+    }
+    if (n.inflowArcs > 0 && n.inflowMul > 1) causes.push({ text: `프로모션 효과 · 유입 +${Math.round((n.inflowMul - 1) * 100)}%`, good: true, weight: Math.round((n.inflowMul - 1) * 100) })
+    if (arc < I.newBuffArcs) causes.push({ text: '신작 버프 · 신작 코너 노출', good: true, weight: 20 })
+    if (requestMet) causes.push({ text: `독자 요청 반영 · 유입 +${Math.round((BAL.request.inflow - 1) * 100)}%, 하차 감소`, good: true, weight: 16 })
+    if (requestMet === false) causes.push({ text: '독자 요청을 넘김', good: false, weight: 1 })
+    if (milestone) causes.push({ text: `${milestone}화 기념 이벤트 · 유입 +${Math.round((BAL.milestoneInflow - 1) * 100)}%`, good: true, weight: 30 })
+  }
 
   const price = pricePerEpisode(s)
   let readers = n.readers
@@ -550,6 +662,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
       readers *= conv
       base.paidSwitched = true
       notes.push(`${ep}화부터 유료 전환. 독자의 ${Math.round(conv * 100)}%가 결제를 이어 갔다`)
+      causes.push({ text: `유료 전환 · 무료 독자 ${Math.round((1 - conv) * 100)}% 하차`, good: false, weight: 90 })
     }
     let inEp = inflow * (paid ? (n.conversion ?? 0.2) * I.paidNewcomer : 1)
     if (ep === 1) {
@@ -635,6 +748,13 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   }
   s.cliche = clamp(s.cliche + gain * gainMul - decay, 0, 100)
   n.lastDirection = plan.direction
+  if (payoff) {
+    n.foreshadow = false
+    notes.push('깔아 둔 떡밥을 반전으로 회수했다!')
+  } else if (planting) {
+    n.foreshadow = true
+    n.foreshadowArc = arc
+  }
 
   // 체력
   const cost = estimateStaminaCost(s, length, plan.direction, count)
@@ -654,8 +774,15 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   if (cards) s.stats.structure += G.structurePerKey
 
   // 경쟁작·랭킹
-  useRng(s, 'rngNoise', (r) => updateCompetitors(s, r))
+  base.news = useRng(s, 'rngNoise', (r) => updateCompetitors(s, r, n.plan.genre))
   n.rank = rankOf(s, n.plan.genre, playerScore(n))
+  {
+    const aboveAfter = competitorsAbove(s, n.plan.genre, playerScore(n))
+    const alive = new Set(s.competitors[n.plan.genre].map((c) => c.id))
+    for (const [id, title] of aboveBefore) if (!aboveAfter.has(id) && alive.has(id)) base.overtook.push(title)
+    for (const [id, title] of aboveAfter) if (!aboveBefore.has(id) && from > 1) base.overtakenBy.push(title)
+    if (from === 1) base.overtook = []
+  }
   n.bestRank = n.bestRank === null ? n.rank : Math.min(n.bestRank, n.rank)
   n.rankHistory.push(n.rank)
   n.readerHistory.push(Math.round(readers))
@@ -685,6 +812,15 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
       direction: plan.direction,
       paidSwitched: base.paidSwitched,
       readers,
+      cast: n.cast,
+      fromEp: from,
+      toEp: to,
+      keyEp,
+      keyCliff: cards ? cards[2] : null,
+      requestMet,
+      payoff,
+      milestone,
+      rankUp: base.overtook.length > 0 && n.rank !== null && n.rank <= 20 ? n.rank : null,
     })
   })
 
@@ -713,6 +849,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
     staminaUsed: Math.round(cost),
     completed: n.episodes >= BAL.totalEpisodes,
   })
+  base.causes = causes.sort((a, b) => b.weight - a.weight).slice(0, 5)
   if (isTutorial(s) === false && !s.tutorialDone && s.novelCount === 1) s.tutorialDone = true
   finishArc(s)
   return { state: s, result: base }
@@ -724,6 +861,36 @@ function finishArc(s: GameState) {
   s.keyReason = null
   s.qualityMulNext = 1
   s.retentionAddNext = 0
+  s.readerRequest = null
+}
+
+/** 품질 쪽 원인. playArc 안에서 상태가 바뀌기 전에 부른다 */
+function qualityCauses(s: GameState, length: number, dir: DirectionId, o: { payoff: boolean; planting: boolean; payoffMul: number }): Cause[] {
+  const n = s.novel!
+  const g = genre(n.plan.genre)
+  const Q = BAL.quality
+  const L = BAL.length
+  const out: Cause[] = []
+  const pct = (m: number) => Math.round(Math.abs(m - 1) * 100)
+  const d = direction(dir)
+  const gf = g.directionFit[dir] ?? 1
+  const dm = d.quality * gf
+  const fitText = gf > 1.04 ? `가 ${g.name}에 잘 맞음` : gf < 0.96 ? `는 ${g.name}에 약함` : ''
+  if (dm >= 1.05) out.push({ text: `'${d.name}' 아크${fitText} · 품질 +${pct(dm)}%`, good: true, weight: pct(dm) })
+  else if (dm <= 0.95) out.push({ text: `'${d.name}' 아크${fitText} · 품질 −${pct(dm)}%`, good: false, weight: pct(dm) })
+  if (n.lastDirection === dir) {
+    const m = Math.pow(Q.repeatMul, Math.min(3, n.directionStreak + 1))
+    out.push({ text: `같은 방향 ${n.directionStreak + 2}연속 · 품질 −${pct(m)}%`, good: false, weight: pct(m) + 3 })
+  }
+  if (dir === 'twist' && n.lastDirection === 'twist') out.push({ text: '반전을 연달아 씀 · 품질 −10%', good: false, weight: 10 })
+  if (length < L.short) out.push({ text: `분량 부족(${length.toLocaleString()}자) · 품질 −${pct(Q.shortMul)}%`, good: false, weight: pct(Q.shortMul) })
+  else if (length > L.long) out.push({ text: '넉넉한 분량 · 품질 +6%', good: true, weight: 6 })
+  if (s.cliche >= BAL.cliche.badThreshold) out.push({ text: `상투 표현 과다 · 품질 −${pct(Q.clicheHighMul)}%, 하차 증가`, good: false, weight: pct(Q.clicheHighMul) + 5 })
+  if (s.stamina < Q.lowStamina) out.push({ text: `체력 부족 · 품질 −${pct(Q.lowStaminaMul)}%`, good: false, weight: pct(Q.lowStaminaMul) })
+  if (s.qualityMulNext < 1) out.push({ text: `무리한 강행 · 품질 −${pct(s.qualityMulNext)}%`, good: false, weight: pct(s.qualityMulNext) })
+  if (o.payoff) out.push({ text: `깔아 둔 떡밥 회수 · 품질 +${pct(o.payoffMul)}%`, good: true, weight: pct(o.payoffMul) * 2 + 1 })
+  if (o.planting) out.push({ text: `떡밥 깔기 · 이번 품질 −${pct(BAL.foreshadow.plantCost)}%`, good: false, weight: 2 })
+  return out
 }
 
 // ---------------- 완결 ----------------

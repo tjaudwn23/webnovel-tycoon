@@ -186,6 +186,10 @@ export interface Novel {
   ipDeal: boolean
   ipOffered: boolean
   coverBought: boolean
+  /** 떡밥을 깔아 두었는지 (다음 반전 아크에서 회수) */
+  foreshadow?: boolean
+  /** 떡밥을 깐 아크 번호 (오래 묵힐수록 회수 보너스가 커진다) */
+  foreshadowArc?: number
   /** 마지막 악플 이벤트가 뜬 아크 (쿨다운) */
   badCommentArc?: number
   /** 최근 아크 품질 (화면 표시용) */
@@ -244,6 +248,8 @@ export interface GameState {
   arcReady: boolean
   /** 완결 직후 결산 보너스 (광고로 2배) */
   pendingBonus: number
+  /** 이번 아크 독자 요청 (그 방향을 고르면 보너스) */
+  readerRequest?: ReaderRequest | null
   /** 마지막 완결작 줄거리 요약 */
   lastPlot?: string[]
   /** 아크 시작 시 이번 아크의 핵심 화 사유 */
@@ -263,9 +269,24 @@ export interface GameState {
   eventsSeen: string[]
 }
 
+export interface ReaderRequest {
+  direction: DirectionId
+  nick: string
+  text: string
+}
+
+export interface Cause {
+  text: string
+  good: boolean
+  /** 정렬용 크기 */
+  weight: number
+}
+
 export interface ArcPlan {
   direction: DirectionId
   length: number
+  /** 이번 아크에 떡밥을 깐다 (품질 조금 −, 다음 반전 아크에서 크게 +) */
+  foreshadow?: boolean
   /** 핵심 화일 때만 [intro, dev, cliff] */
   cards?: [string, string, string]
 }
@@ -298,4 +319,15 @@ export interface ArcResult {
   paidSwitched: boolean
   completed: boolean
   bankrupt: boolean
+  /** 결과의 이유 (좋은 것·나쁜 것) */
+  causes: Cause[]
+  /** 이번 아크에 추월한 작품 / 나를 추월한 작품 */
+  overtook: string[]
+  overtakenBy: string[]
+  /** 랭킹 소식 (경쟁작 급상승·급락) */
+  news: string[]
+  /** 독자 요청: 들어줌 true, 안 들어줌 false, 요청 없음 null */
+  requestMet: boolean | null
+  /** 떡밥 회수 성공 */
+  payoff: boolean
 }

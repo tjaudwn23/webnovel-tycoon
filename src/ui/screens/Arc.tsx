@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BAL, DIRECTIONS, cardsBySlot, genre } from '../../core/data.ts'
-import { estimateStaminaCost, nextArcRange } from '../../core/engine.ts'
+import { estimateStaminaCost, foreshadowRipeness, nextArcRange } from '../../core/engine.ts'
 import type { CardSlot, DirectionId } from '../../core/types.ts'
 import { useStore } from '../../store.ts'
 import { withJosa } from '../../core/josa.ts'
@@ -29,6 +29,7 @@ export function Arc() {
   const [dir, setDir] = useState<DirectionId>(n?.lastDirection === bestDir ? 'growth' : bestDir)
   const [length, setLength] = useState(5800)
   const [cards, setCards] = useState<[string, string, string]>(['', '', ''])
+  const [plant, setPlant] = useState(false)
 
   if (!n || !gd) {
     return (
@@ -126,6 +127,18 @@ export function Arc() {
         </div>
       )}
 
+      {g.readerRequest && (
+        <div className={`request ${dir === g.readerRequest.direction ? 'met' : ''}`}>
+          <div className="tiny muted">💬 베스트 댓글 · {g.readerRequest.nick}</div>
+          <div className="txt">"{g.readerRequest.text}"</div>
+          <div className="tiny">
+            {dir === g.readerRequest.direction
+              ? '✓ 요청을 들어줍니다 · 유입 +12%, 하차 감소'
+              : `'${DIRECTIONS.find((d) => d.id === g.readerRequest!.direction)!.name}' 방향을 고르면 독자가 만족합니다`}
+          </div>
+        </div>
+      )}
+
       <div className="card">
         <h3>{isKey ? '나머지 회차' : '아크'} 방향</h3>
         <div className="cards">
@@ -134,7 +147,11 @@ export function Arc() {
             const same = n.lastDirection === d.id
             return (
               <button key={d.id} className={`pcard ${dir === d.id ? 'on' : ''} ${same ? 'warn' : ''}`} onClick={() => setDir(d.id)}>
-                <div className="n">{d.name}</div>
+                <div className="n">
+                  {d.name}
+                  {g.readerRequest?.direction === d.id && ' 💬'}
+                  {d.id === 'twist' && n.foreshadow && ' 🧵'}
+                </div>
                 <div className="d">{d.desc}</div>
                 {fit > 1.04 && <div className="bonus">{gd.name}에 잘 맞음</div>}
                 {fit < 0.96 && <div className="malus">{gd.name}에 약함</div>}
@@ -144,6 +161,14 @@ export function Arc() {
         </div>
         {n.lastDirection === dir && <p className="tiny down" style={{ marginBottom: 0 }}>지난 아크와 같은 방향입니다. 품질이 조금 떨어지고 상투 표현이 더 쌓입니다.</p>}
       </div>
+
+      <Foreshadow
+        planted={!!n.foreshadow}
+        ripeness={foreshadowRipeness(n)}
+        isTwist={dir === 'twist'}
+        plant={plant}
+        setPlant={setPlant}
+      />
 
       <div className="card">
         <div className="between">
@@ -170,11 +195,49 @@ export function Arc() {
       <button
         className="btn primary block big-cta"
         disabled={!ready || !!g.pendingEvent}
-        onClick={() => play({ direction: dir, length, cards: isKey ? cards : undefined })}
+        onClick={() => play({ direction: dir, length, cards: isKey ? cards : undefined, foreshadow: plant && dir !== 'twist' && !n.foreshadow })}
       >
         {ready ? `연재하기 (${to - from + 1}화)` : '카드 세 장을 모두 골라 주세요'}
       </button>
       <button className="btn ghost block small" onClick={() => go('home')}>작업실로</button>
     </div>
+  )
+}
+
+function Foreshadow({ planted, ripeness, isTwist, plant, setPlant }: {
+  planted: boolean
+  ripeness: number
+  isTwist: boolean
+  plant: boolean
+  setPlant: (v: boolean) => void
+}) {
+  if (planted) {
+    const pct = Math.round(ripeness * 15)
+    return (
+      <div className="card foreshadow on">
+        <div className="between">
+          <b>🧵 깔아 둔 떡밥</b>
+          <span className="pill gold">숙성 {Math.round(ripeness * 100)}%</span>
+        </div>
+        <div className="meter" style={{ margin: '8px 0 6px' }}><div style={{ width: `${ripeness * 100}%`, background: 'var(--gold)' }} /></div>
+        <div className="small muted">
+          {isTwist
+            ? `이번 반전 아크에서 회수합니다 · 품질 +${pct}%, 절단 강화`
+            : `'반전' 아크에서 회수하면 품질 +${pct}% (3아크 묵히면 최대 +15%)`}
+        </div>
+      </div>
+    )
+  }
+  if (isTwist) return null
+  return (
+    <button className={`card foreshadow ${plant ? 'on' : ''}`} onClick={() => setPlant(!plant)} style={{ width: '100%', textAlign: 'left', cursor: 'pointer' }}>
+      <div className="between">
+        <b>🧵 떡밥 깔기</b>
+        <span className={`toggle ${plant ? 'on' : ''}`} />
+      </div>
+      <div className="small muted" style={{ marginTop: 4 }}>
+        이번 품질 −3%. 묵혀 두었다가 '반전' 아크에서 회수하면 품질이 최대 +15% 오르고 절단이 강해집니다.
+      </div>
+    </button>
   )
 }

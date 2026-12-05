@@ -92,29 +92,64 @@ export interface CommentContext {
   direction: string
   paidSwitched: boolean
   readers: number
+  cast?: Record<string, string>
+  fromEp?: number
+  toEp?: number
+  keyEp?: number | null
+  keyCliff?: string | null
+  requestMet?: boolean | null
+  payoff?: boolean
+  milestone?: number | null
+  rankUp?: number | null
 }
 
+const KEY_POOL: Record<string, string> = { twist: 'keyTwist', crisis: 'keyCrisis', newchar: 'keyNewchar', declare: 'keyDeclare' }
+
+/** 상황에 맞는 댓글 풀을 가중치대로 골라 베스트 댓글을 만든다 */
 export function makeComments(rng: Rng, ctx: CommentContext): Comment[] {
   const c = TEXT.comments as Record<string, string[]>
-  const pools: string[][] = []
-  if (ctx.cliff >= 1.15) pools.push(c.cliffHigh, c.cliffHigh)
-  if (ctx.cliff < 1.0) pools.push(c.cliffLow)
-  if (ctx.quality >= 1.1) pools.push(c.qualityHigh)
-  if (ctx.quality < 0.85) pools.push(c.qualityLow, c.qualityLow)
-  if (ctx.fit >= 1.25) pools.push(c.fitHigh)
-  if (ctx.fit < 1.0) pools.push(c.fitLow)
-  if (ctx.cliche >= BAL.cliche.badThreshold - 20) pools.push(c.cliche)
-  if (ctx.paidSwitched) pools.push(c.paid, c.paid)
-  if (c[ctx.direction]) pools.push(c[ctx.direction])
-  if (pools.length === 0) pools.push(c.cliffHigh, c.qualityHigh)
+  const pools: [string, number][] = [['general', 1]]
+  const add = (k: string, w = 1) => c[k]?.length && pools.push([k, w])
+  if (ctx.cliff >= 1.15) add('cliffHigh', 2)
+  if (ctx.cliff < 1.0) add('cliffLow', 2)
+  if (ctx.quality >= 1.1) add('qualityHigh', 1.5)
+  if (ctx.quality < 0.85) add('qualityLow', 2)
+  if (ctx.fit >= 1.25) add('fitHigh')
+  if (ctx.fit < 1.0) add('fitLow', 1.5)
+  if (ctx.cliche >= BAL.cliche.badThreshold - 20) add('cliche', 2)
+  if (ctx.paidSwitched) add('paid', 3)
+  add(ctx.direction, 1.5)
+  if (ctx.toEp && ctx.toEp <= 30) add('early')
+  if (ctx.fromEp && ctx.fromEp > 150) add('late')
+  if (ctx.keyEp && ctx.keyCliff && KEY_POOL[ctx.keyCliff]) add(KEY_POOL[ctx.keyCliff], 2.5)
+  if (ctx.requestMet) add('requestMet', 2.5)
+  if (ctx.payoff) add('payoff', 3)
+  if (ctx.milestone) add('milestone', 3)
+  if (ctx.rankUp) add('rankUp', 2)
 
+  const total = pools.reduce((a, [, w]) => a + w, 0)
+  const pickPool = () => {
+    let x = rng.next() * total
+    for (const [k, w] of pools) if ((x -= w) <= 0) return c[k]
+    return c[pools[0][0]]
+  }
   const count = ctx.readers > 5000 ? 5 : ctx.readers > 500 ? 4 : 3
-  const vars = { genre: genre(ctx.genre).name, trope: trope(ctx.tropes[0])?.name ?? '' }
+  const from = ctx.fromEp ?? 1
+  const to = ctx.toEp ?? from
+  const vars: Record<string, string | number> = {
+    ...(ctx.cast ?? {}),
+    genre: genre(ctx.genre).name,
+    trope: trope(ctx.tropes[0])?.name ?? '',
+    ep: rng.int(from, to),
+    keyEp: ctx.keyEp ?? to,
+    paidEp: Math.max(1, from - 1),
+    rank: ctx.rankUp ?? '',
+  }
   const seen = new Set<string>()
   const out: Comment[] = []
-  for (let i = 0; i < count * 3 && out.length < count; i++) {
-    const text = fill(rng.pick(rng.pick(pools)), vars)
-    if (seen.has(text)) continue
+  for (let i = 0; i < count * 4 && out.length < count; i++) {
+    const text = fill(rng.pick(pickPool()), vars)
+    if (seen.has(text) || text.includes('{')) continue
     seen.add(text)
     const likes = Math.max(0, Math.round((ctx.readers / 60) * rng.range(0.2, 1.5)))
     out.push({ nick: nickname(rng), text, likes })

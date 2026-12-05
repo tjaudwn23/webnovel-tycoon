@@ -72,6 +72,38 @@ export function Result() {
         </div>
       )}
 
+      {(r.overtook.length > 0 || r.overtakenBy.length > 0) && (
+        <div className="card">
+          {r.overtook.slice(0, 3).map((t) => (
+            <div key={t} className="overtake up rise">🔥 추월! <b>{t}</b></div>
+          ))}
+          {r.overtook.length > 3 && <div className="tiny muted">외 {r.overtook.length - 3}편 추월</div>}
+          {r.overtakenBy.slice(0, 3).map((t) => (
+            <div key={t} className="overtake down rise">😱 <b>{t}</b>에게 추월당함</div>
+          ))}
+        </div>
+      )}
+
+      {r.causes.length > 0 && (
+        <div className="card">
+          <h3>📊 이번 결과의 이유</h3>
+          {r.causes.map((c, i) => (
+            <div key={i} className={`cause ${c.good ? 'good' : 'bad'}`}>
+              <span className="mark">{c.good ? '▲' : '▼'}</span>
+              {c.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {r.news.length > 0 && (
+        <div>
+          {r.news.map((t, i) => (
+            <div key={i} className="note">{t}</div>
+          ))}
+        </div>
+      )}
+
       {r.notes.length > 0 && (
         <div>
           {r.notes.map((t, i) => (

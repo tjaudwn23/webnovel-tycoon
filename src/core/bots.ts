@@ -1,7 +1,7 @@
 // 자동 플레이 봇. 시뮬레이터가 밸런스를 숫자로 검증할 때 쓴다.
 import { BAL, CARDS, DIRECTIONS, GENRES, ITEMS, TITLE_WORDS, TROPES, cardsBySlot, eventDef, genre, origin } from './data.ts'
 import {
-  buyItem, buyStat, canBuyItem, cardEffect, completeNovel, estimateStaminaCost, monthlyCost, playArc, playerScore, prepareArc,
+  buyItem, buyStat, canBuyItem, cardEffect, completeNovel, estimateStaminaCost, foreshadowRipeness, monthlyCost, playArc, playerScore, prepareArc,
   resolveEvent, startNovel, statPrice,
 } from './engine.ts'
 import { Rng } from './rng.ts'
@@ -37,6 +37,7 @@ export const randomBot: Bot = {
     const plan: ArcPlan = {
       direction: r.pick(DIRECTIONS).id,
       length: Math.round(r.range(BAL.length.min, BAL.length.max) / 100) * 100,
+      foreshadow: r.chance(0.3),
     }
     if (s.keyReason) {
       plan.cards = [r.pick(cardsBySlot('intro')).id, r.pick(cardsBySlot('dev')).id, r.pick(cardsBySlot('cliff')).id]
@@ -135,13 +136,18 @@ export const skilledBot: Bot = {
     const dirs = DIRECTIONS.map((d) => ({ id: d.id as DirectionId, v: d.quality * (g.directionFit[d.id] ?? 1) }))
       .sort((a, b) => b.v - a.v)
     let dir = dirs[0].id
-    if (n.lastDirection === dir && n.directionStreak >= 0) dir = dirs[1].id
+    if (n.lastDirection === dir) dir = dirs[1].id
+    // 깔아 둔 떡밥이 있으면 반전으로 회수
+    if (n.foreshadow && n.lastDirection !== 'twist' && foreshadowRipeness(n) >= 1) dir = 'twist'
+    // 독자 요청이 장르에 크게 안 맞지 않으면 들어준다
+    const req = s.readerRequest
+    if (req && !n.foreshadow && req.direction !== n.lastDirection && (g.directionFit[req.direction] ?? 1) >= 1.0) dir = req.direction
     if (dir === 'twist' && n.lastDirection === 'twist') dir = dirs.find((d) => d.id !== 'twist')!.id
     let length = 6000
     const after = s.stamina - estimateStaminaCost(s, length, dir)
     if (after < 15) length = 5300
     if (s.stamina - estimateStaminaCost(s, length, dir) < 5) dir = 'daily'
-    const plan: ArcPlan = { direction: dir, length }
+    const plan: ArcPlan = { direction: dir, length, foreshadow: !n.foreshadow && dir !== 'twist' }
     if (s.keyReason) plan.cards = pickCards(s)
     return plan
   },

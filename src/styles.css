@@ -316,3 +316,25 @@ input[type='range'] { width: 100%; accent-color: var(--red); }
 .ending-hero { text-align: center; padding: 30px 10px 10px; }
 .ending-hero .emoji { font-size: 56px; }
 .pcard.rec { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(192, 138, 30, 0.18); }
+
+/* ---------- 라이벌·원인·요청·떡밥 ---------- */
+.rival .t { font-family: var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cause { display: flex; gap: 8px; font-size: 13.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.cause:last-child { border-bottom: 0; }
+.cause .mark { font-size: 11px; padding-top: 2px; }
+.cause.good .mark { color: var(--green); }
+.cause.bad .mark { color: var(--red); }
+.overtake { font-size: 14px; padding: 3px 0; }
+.request {
+  position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 12px; box-shadow: 0 1px 0 rgba(0,0,0,.03);
+}
+.request .txt { font-size: 15px; font-weight: 700; margin: 2px 0 4px; font-family: var(--serif); }
+.request.met { border-color: var(--green); background: #f1f8f3; }
+.request.met .tiny:last-child { color: var(--green); font-weight: 700; }
+.foreshadow { border-style: dashed; }
+.foreshadow.on { border-color: var(--gold); border-style: solid; background: #fffaf0; }
+.toggle { width: 38px; height: 22px; border-radius: 999px; background: var(--paper-2); position: relative; transition: background .15s; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s; }
+.toggle.on { background: var(--gold); }
+.toggle.on::after { left: 19px; }
