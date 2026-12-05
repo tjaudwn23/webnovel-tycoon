@@ -5,9 +5,9 @@
   "freeEpisodes": 25,
   "daysPerArc": 10,
   "daysPerMonth": 30,
-  "pricePerEpisode": 27,
+  "pricePerEpisode": 21,
   "competitorsPerGenre": 24,
-  "competitorTopScore": 30000,
+  "competitorTopScore": 31000,
   "competitorDecay": 1.05,
   "length": {
     "min": 4500,
@@ -143,5 +143,10 @@
     "surge": 1.55,
     "crash": 0.55
   },
-  "competitorVolatility": 0.15
+  "competitorVolatility": 0.15,
+  "hand": {
+    "arcs": 3,
+    "cards": 3,
+    "titleWords": 7
+  }
 }

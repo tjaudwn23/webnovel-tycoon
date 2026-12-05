@@ -1,18 +1,232 @@
 [
-  { "id": "dialogue", "slot": "intro", "name": "대사로 시작", "desc": "첫 줄부터 대사. 1화 이탈 −20%", "value": 0.2, "log": ["\"{rival}, 오랜만이군.\" 한마디로 시작"] },
-  { "id": "conflict", "slot": "intro", "name": "갈등 장면", "desc": "다툼 한가운데서 시작. 1화 이탈 −20%", "value": 0.2, "log": ["{hero:과/와} {rival}의 충돌로 시작"] },
-  { "id": "description", "slot": "intro", "name": "상황 묘사", "desc": "배경부터 차분히. 판타지가 아니면 감점", "value": -0.1, "log": ["낯선 풍경 묘사로 막을 엶"] },
-  { "id": "system", "slot": "intro", "name": "시스템창", "desc": "상태창 메시지로 시작. 헌터에 강함, 무협엔 독", "value": 0.05, "log": ["[퀘스트가 도착했습니다] 메시지로 시작"] },
-
-  { "id": "battle", "slot": "dev", "name": "전투", "desc": "힘과 힘이 부딪친다", "value": 0.04, "log": ["{villain:과/와} 정면으로 맞붙음"] },
-  { "id": "negotiation", "slot": "dev", "name": "회의·협상", "desc": "말로 판을 뒤집는다", "value": 0.03, "log": ["회의실에서 {rival:을/를} 말로 눌러 버림"] },
-  { "id": "daily", "slot": "dev", "name": "일상", "desc": "숨 돌리는 장면. 체력 부담이 적다", "value": 0.0, "log": ["{ally:과/와} 함께 소소한 하루를 보냄"] },
-  { "id": "inner", "slot": "dev", "name": "속생각", "desc": "주인공의 계산과 감정", "value": 0.02, "log": ["{hero:은/는} 속으로 다음 수를 계산함"] },
-  { "id": "lore", "slot": "dev", "name": "설정 설명", "desc": "세계관을 풀어 준다. 과하면 지루", "value": -0.01, "log": ["세계의 숨은 규칙이 드러남"] },
-
-  { "id": "twist", "slot": "cliff", "name": "반전", "desc": "유지율 ×1.25", "value": 1.25, "log": ["{ally:이/가} 사실 {villain}의 사람이었다는 반전"] },
-  { "id": "crisis", "slot": "cliff", "name": "위기", "desc": "유지율 ×1.20", "value": 1.2, "log": ["{hero:이/가} 절체절명의 위기에 빠짐"] },
-  { "id": "newchar", "slot": "cliff", "name": "새 인물 등장", "desc": "유지율 ×1.15", "value": 1.15, "log": ["정체불명의 {newbie:이/가} 나타남"] },
-  { "id": "declare", "slot": "cliff", "name": "제안·선언", "desc": "유지율 ×1.10", "value": 1.1, "log": ["{hero:이/가} \"이제부터 내 차례다\"라고 선언"] },
-  { "id": "flat", "slot": "cliff", "name": "평범한 마무리", "desc": "절단 없이 끝냄. 유지율 ×0.90", "value": 0.9, "log": ["잔잔하게 하루가 끝남"] }
+  {
+    "id": "dialogue",
+    "slot": "intro",
+    "name": "대사로 시작",
+    "desc": "첫 줄부터 대사. 1화 이탈 −20%",
+    "value": 0.2,
+    "log": [
+      "\"{rival}, 오랜만이군.\" 한마디로 시작"
+    ]
+  },
+  {
+    "id": "conflict",
+    "slot": "intro",
+    "name": "갈등 장면",
+    "desc": "다툼 한가운데서 시작. 1화 이탈 −20%",
+    "value": 0.2,
+    "log": [
+      "{hero:과/와} {rival}의 충돌로 시작"
+    ]
+  },
+  {
+    "id": "description",
+    "slot": "intro",
+    "name": "상황 묘사",
+    "desc": "배경부터 차분히. 판타지가 아니면 감점",
+    "value": -0.1,
+    "log": [
+      "낯선 풍경 묘사로 막을 엶"
+    ]
+  },
+  {
+    "id": "system",
+    "slot": "intro",
+    "name": "시스템창",
+    "desc": "상태창 메시지로 시작. 헌터에 강함, 무협엔 독",
+    "value": 0.05,
+    "log": [
+      "[퀘스트가 도착했습니다] 메시지로 시작"
+    ]
+  },
+  {
+    "id": "battle",
+    "slot": "dev",
+    "name": "전투",
+    "desc": "힘과 힘이 부딪친다",
+    "value": 0.04,
+    "log": [
+      "{villain:과/와} 정면으로 맞붙음"
+    ]
+  },
+  {
+    "id": "negotiation",
+    "slot": "dev",
+    "name": "회의·협상",
+    "desc": "말로 판을 뒤집는다",
+    "value": 0.03,
+    "log": [
+      "회의실에서 {rival:을/를} 말로 눌러 버림"
+    ]
+  },
+  {
+    "id": "daily",
+    "slot": "dev",
+    "name": "일상",
+    "desc": "숨 돌리는 장면. 체력 부담이 적다",
+    "value": 0.0,
+    "log": [
+      "{ally:과/와} 함께 소소한 하루를 보냄"
+    ]
+  },
+  {
+    "id": "inner",
+    "slot": "dev",
+    "name": "속생각",
+    "desc": "주인공의 계산과 감정",
+    "value": 0.02,
+    "log": [
+      "{hero:은/는} 속으로 다음 수를 계산함"
+    ]
+  },
+  {
+    "id": "lore",
+    "slot": "dev",
+    "name": "설정 설명",
+    "desc": "세계관을 풀어 준다. 과하면 지루",
+    "value": -0.01,
+    "log": [
+      "세계의 숨은 규칙이 드러남"
+    ]
+  },
+  {
+    "id": "twist",
+    "slot": "cliff",
+    "name": "반전",
+    "desc": "유지율 ×1.25",
+    "value": 1.25,
+    "log": [
+      "{ally:이/가} 사실 {villain}의 사람이었다는 반전"
+    ]
+  },
+  {
+    "id": "crisis",
+    "slot": "cliff",
+    "name": "위기",
+    "desc": "유지율 ×1.20",
+    "value": 1.2,
+    "log": [
+      "{hero:이/가} 절체절명의 위기에 빠짐"
+    ]
+  },
+  {
+    "id": "newchar",
+    "slot": "cliff",
+    "name": "새 인물 등장",
+    "desc": "유지율 ×1.15",
+    "value": 1.15,
+    "log": [
+      "정체불명의 {newbie:이/가} 나타남"
+    ]
+  },
+  {
+    "id": "declare",
+    "slot": "cliff",
+    "name": "제안·선언",
+    "desc": "유지율 ×1.10",
+    "value": 1.1,
+    "log": [
+      "{hero:이/가} \"이제부터 내 차례다\"라고 선언"
+    ]
+  },
+  {
+    "id": "flat",
+    "slot": "cliff",
+    "name": "평범한 마무리",
+    "desc": "절단 없이 끝냄. 유지율 ×0.90",
+    "value": 0.9,
+    "log": [
+      "잔잔하게 하루가 끝남"
+    ]
+  },
+  {
+    "id": "flashforward",
+    "slot": "intro",
+    "name": "미래 장면 먼저",
+    "desc": "결말 한 장면을 먼저 보여 준다. 1화 이탈 −15%",
+    "value": 0.15,
+    "log": [
+      "{hero:이/가} 무너진 {place}에 서 있는 장면으로 시작"
+    ]
+  },
+  {
+    "id": "monologue",
+    "slot": "intro",
+    "name": "독백",
+    "desc": "주인공의 속마음으로 시작. 무협·현판에 강함",
+    "value": 0.08,
+    "log": [
+      "\"그날, 나는 모든 걸 잃었다.\" 독백으로 시작"
+    ]
+  },
+  {
+    "id": "in_media",
+    "slot": "intro",
+    "name": "전투 한복판",
+    "desc": "싸움 중간부터. 헌터·무협에 강함",
+    "value": 0.12,
+    "log": [
+      "{villain:과/와}의 싸움 한복판에서 시작"
+    ]
+  },
+  {
+    "id": "romance",
+    "slot": "dev",
+    "name": "감정선",
+    "desc": "히로인과의 관계가 깊어진다",
+    "value": 0.03,
+    "log": [
+      "{hero:과/와} {heroine}의 거리가 가까워짐"
+    ]
+  },
+  {
+    "id": "training",
+    "slot": "dev",
+    "name": "수련",
+    "desc": "힘을 얻는 과정. 무협·헌터에 강함",
+    "value": 0.02,
+    "log": [
+      "{hero:이/가} 새로운 기술을 익힘"
+    ]
+  },
+  {
+    "id": "mystery",
+    "slot": "dev",
+    "name": "단서 추적",
+    "desc": "수수께끼를 따라간다",
+    "value": 0.035,
+    "log": [
+      "{hero:이/가} 사건의 단서를 하나 찾아냄"
+    ]
+  },
+  {
+    "id": "reveal",
+    "slot": "cliff",
+    "name": "정체 공개",
+    "desc": "유지율 ×1.22",
+    "value": 1.22,
+    "log": [
+      "{newbie}의 정체가 드러남"
+    ]
+  },
+  {
+    "id": "betrayal",
+    "slot": "cliff",
+    "name": "배신",
+    "desc": "유지율 ×1.18",
+    "value": 1.18,
+    "log": [
+      "{ally:이/가} 칼을 겨눔"
+    ]
+  },
+  {
+    "id": "question",
+    "slot": "cliff",
+    "name": "의문의 한 줄",
+    "desc": "유지율 ×1.12",
+    "value": 1.12,
+    "log": [
+      "\"그런데, 넌 누구지?\" 한 줄로 끝남"
+    ]
+  }
 ]

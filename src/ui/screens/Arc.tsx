@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { BAL, DIRECTIONS, cardsBySlot, genre } from '../../core/data.ts'
+import { ARCS, BAL, DIRECTIONS, cardsBySlot, direction, genre, material } from '../../core/data.ts'
 import { estimateStaminaCost, foreshadowRipeness, nextArcRange } from '../../core/engine.ts'
 import type { CardSlot, DirectionId } from '../../core/types.ts'
 import { useStore } from '../../store.ts'
-import { withJosa } from '../../core/josa.ts'
+import { fill, withJosa } from '../../core/josa.ts'
+import type { ArcFx } from '../../core/types.ts'
 
 const SLOTS: { slot: CardSlot; label: string }[] = [
   { slot: 'intro', label: '도입 카드' },
@@ -23,10 +24,7 @@ export function Arc() {
   }, [n, g.arcReady, prepare])
 
   const gd = n ? genre(n.plan.genre) : null
-  const bestDir = gd
-    ? DIRECTIONS.map((d) => ({ id: d.id, v: d.quality * (gd.directionFit[d.id] ?? 1) })).sort((a, b) => b.v - a.v)[0].id
-    : 'growth'
-  const [dir, setDir] = useState<DirectionId>(n?.lastDirection === bestDir ? 'growth' : bestDir)
+  const [matSel, setMat] = useState<string | null>(null)
   const [length, setLength] = useState(5800)
   const [cards, setCards] = useState<[string, string, string]>(['', '', ''])
   const [plant, setPlant] = useState(false)
@@ -40,6 +38,10 @@ export function Arc() {
     )
   }
 
+  const offers = g.arcOffers?.length ? g.arcOffers : DIRECTIONS.map((d) => ARCS.find((a) => a.dir === d.id)!.id)
+  const mat = matSel && offers.includes(matSel) ? matSel : offers[0]
+  const dir: DirectionId = material(mat).dir
+  const hand = g.cardHand
   const [from, to] = nextArcRange(n)
   const isKey = !!g.keyReason
   const tutorialEp1 = g.novelCount === 1 && from === 1
@@ -48,7 +50,7 @@ export function Arc() {
     const last2 = recent.slice(-2).map((r) => r[slotIdx])
     return last2.length === 2 && last2.every((x) => x === id)
   }
-  const cost = estimateStaminaCost(g, length, dir, to - from + 1)
+  const cost = estimateStaminaCost(g, length, dir, to - from + 1, mat)
   const ready = !isKey || cards.every(Boolean)
   const contestDue = n.contest === 'entered' && n.contestDeadlineEp !== null && n.contestDeadlineEp <= to
 
@@ -100,7 +102,7 @@ export function Arc() {
                 {label}
               </div>
               <div className="cards">
-                {cardsBySlot(slot).map((c) => {
+                {cardsBySlot(slot).filter((c) => !hand || hand[slot].includes(c.id)).map((c) => {
                   const bonus = gd.cardBonus[c.id] ?? 0
                   const on = cards[idx] === c.id
                   return (
@@ -123,7 +125,7 @@ export function Arc() {
               </div>
             </div>
           ))}
-          <p className="tiny muted" style={{ marginBottom: 0 }}>같은 카드를 핵심 화 3번 연속 쓰면 상투 표현 게이지가 +20 쌓입니다.</p>
+          <p className="tiny muted" style={{ marginBottom: 0 }}>이번 핵심 화에 손에 들어온 카드만 쓸 수 있습니다. 같은 카드를 핵심 화 3번 연속 쓰면 상투 표현 게이지가 +20 쌓입니다.</p>
         </div>
       )}
 
@@ -134,32 +136,39 @@ export function Arc() {
           <div className="tiny">
             {dir === g.readerRequest.direction
               ? '✓ 요청을 들어줍니다 · 유입 +12%, 하차 감소'
-              : `'${DIRECTIONS.find((d) => d.id === g.readerRequest!.direction)!.name}' 방향을 고르면 독자가 만족합니다`}
+              : `'${direction(g.readerRequest.direction).name}' 소재를 고르면 독자가 만족합니다`}
           </div>
         </div>
       )}
 
       <div className="card">
-        <h3>{isKey ? '나머지 회차' : '아크'} 방향</h3>
-        <div className="cards">
-          {DIRECTIONS.map((d) => {
-            const fit = gd.directionFit[d.id] ?? 1
-            const same = n.lastDirection === d.id
+        <h3>{isKey ? '나머지 회차' : '이번 아크'} 소재</h3>
+        <p className="tiny muted" style={{ marginTop: -4 }}>아크마다 소재 {offers.length}장이 손에 들어옵니다. 하나를 골라 열 화를 씁니다.</p>
+        <div className="stack" style={{ gap: 8 }}>
+          {offers.map((id) => {
+            const m = material(id)
+            const d = direction(m.dir)
+            const fit = gd.directionFit[m.dir] ?? 1
+            const same = n.lastDirection === m.dir
             return (
-              <button key={d.id} className={`pcard ${dir === d.id ? 'on' : ''} ${same ? 'warn' : ''}`} onClick={() => setDir(d.id)}>
-                <div className="n">
-                  {d.name}
-                  {g.readerRequest?.direction === d.id && ' 💬'}
-                  {d.id === 'twist' && n.foreshadow && ' 🧵'}
+              <button key={id} className={`pcard mat ${mat === id ? 'on' : ''} ${same ? 'warn' : ''}`} onClick={() => setMat(id)}>
+                <div className="between">
+                  <div className="n">
+                    {m.name}
+                    {g.readerRequest?.direction === m.dir && ' 💬'}
+                    {m.dir === 'twist' && n.foreshadow && ' 🧵'}
+                  </div>
+                  <span className={`pill ${fit > 1.04 ? 'green' : fit < 0.96 ? 'red' : ''}`}>
+                    {d.name}{fit > 1.04 ? ' · 잘 맞음' : fit < 0.96 ? ' · 약함' : ''}
+                  </span>
                 </div>
-                <div className="d">{d.desc}</div>
-                {fit > 1.04 && <div className="bonus">{gd.name}에 잘 맞음</div>}
-                {fit < 0.96 && <div className="malus">{gd.name}에 약함</div>}
+                <div className="d">{fill(m.desc, n.cast)}</div>
+                <div className="fx">{fxTags(m.fx).map((t) => <span key={t.t} className={t.good ? 'up' : 'down'}>{t.t}</span>)}</div>
               </button>
             )
           })}
         </div>
-        {n.lastDirection === dir && <p className="tiny down" style={{ marginBottom: 0 }}>지난 아크와 같은 방향입니다. 품질이 조금 떨어지고 상투 표현이 더 쌓입니다.</p>}
+        {n.lastDirection === dir && <p className="tiny down" style={{ marginBottom: 0 }}>지난 아크와 같은 방향의 소재입니다. 품질이 조금 떨어지고 상투 표현이 더 쌓입니다.</p>}
       </div>
 
       <Foreshadow
@@ -195,13 +204,29 @@ export function Arc() {
       <button
         className="btn primary block big-cta"
         disabled={!ready || !!g.pendingEvent}
-        onClick={() => play({ direction: dir, length, cards: isKey ? cards : undefined, foreshadow: plant && dir !== 'twist' && !n.foreshadow })}
+        onClick={() => play({ direction: dir, material: mat, length, cards: isKey ? cards : undefined, foreshadow: plant && dir !== 'twist' && !n.foreshadow })}
       >
         {ready ? `연재하기 (${to - from + 1}화)` : '카드 세 장을 모두 골라 주세요'}
       </button>
       <button className="btn ghost block small" onClick={() => go('home')}>작업실로</button>
     </div>
   )
+}
+
+function fxTags(f: ArcFx): { t: string; good: boolean }[] {
+  const out: { t: string; good: boolean }[] = []
+  const p = (v: number) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`
+  if (f.q) out.push({ t: `품질 ${p(f.q)}`, good: f.q > 0 })
+  if (f.inflow) out.push({ t: `유입 ${p(f.inflow)}`, good: f.inflow > 0 })
+  if (f.retention) out.push({ t: f.retention > 0 ? '하차 감소' : '하차 증가', good: f.retention > 0 })
+  if (f.cliff) out.push({ t: '절단 강화', good: true })
+  if (f.stamina) out.push({ t: `체력 소모 ${p(f.stamina)}`, good: f.stamina < 0 })
+  if (f.cliche) out.push({ t: `상투 ${f.cliche > 0 ? '+' : '−'}${Math.abs(f.cliche)}`, good: f.cliche < 0 })
+  if (f.fans) out.push({ t: `팬 +${f.fans}`, good: true })
+  if (f.money) out.push({ t: `돈 +${Math.round(f.money / 10000)}만`, good: true })
+  if (f.writing) out.push({ t: `필력 +${f.writing}`, good: true })
+  if (f.structure) out.push({ t: `구성 +${f.structure}`, good: true })
+  return out
 }
 
 function Foreshadow({ planted, ripeness, isTwist, plant, setPlant }: {

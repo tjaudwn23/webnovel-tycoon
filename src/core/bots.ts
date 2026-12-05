@@ -1,12 +1,12 @@
 // 자동 플레이 봇. 시뮬레이터가 밸런스를 숫자로 검증할 때 쓴다.
-import { BAL, CARDS, DIRECTIONS, GENRES, ITEMS, TITLE_WORDS, TROPES, cardsBySlot, eventDef, genre, origin } from './data.ts'
+import { ARCS, BAL, CARDS, DIRECTIONS, GENRES, ITEMS, TROPES, cardsBySlot, direction, eventDef, genre, material, origin } from './data.ts'
 import {
   buyItem, buyStat, canBuyItem, cardEffect, completeNovel, estimateStaminaCost, foreshadowRipeness, monthlyCost, playArc, playerScore, prepareArc,
-  resolveEvent, startNovel, statPrice,
+  resolveEvent, startNovel, statPrice, titleOffer,
 } from './engine.ts'
 import { Rng } from './rng.ts'
 import { titleCtr } from './text.ts'
-import type { ArcPlan, ArcResult, DirectionId, GameState, GenreId, NovelPlan, Stats } from './types.ts'
+import type { ArcPlan, ArcResult, CardHand, GameState, GenreId, NovelPlan, Stats } from './types.ts'
 
 export interface Bot {
   name: string
@@ -27,20 +27,23 @@ export const randomBot: Bot = {
       genre: g,
       tropes,
       pov: r.chance(0.5) ? 'first' : 'third',
-      titleParts: [r.pick(TITLE_WORDS.mod).text, r.pick(TITLE_WORDS.ident).text, r.pick(TITLE_WORDS.end).text],
+      titleParts: ((o) => [r.pick(o.mod), r.pick(o.ident), r.pick(o.end)] as [string, string, string])(titleOffer(_s, g)),
     }
   },
   event(s, r) {
     return r.int(0, eventDef(s.pendingEvent!.id).choices.length - 1)
   },
   arc(s, r) {
+    const pick = r.pick(offerIds(s))
     const plan: ArcPlan = {
-      direction: r.pick(DIRECTIONS).id,
+      direction: material(pick).dir,
+      material: pick,
       length: Math.round(r.range(BAL.length.min, BAL.length.max) / 100) * 100,
       foreshadow: r.chance(0.3),
     }
     if (s.keyReason) {
-      plan.cards = [r.pick(cardsBySlot('intro')).id, r.pick(cardsBySlot('dev')).id, r.pick(cardsBySlot('cliff')).id]
+      const h = handOf(s)
+      plan.cards = [r.pick(h.intro), r.pick(h.dev), r.pick(h.cliff)]
     }
     return plan
   },
@@ -57,13 +60,22 @@ export const randomBot: Bot = {
 
 // ---------------- 숙련 봇 ----------------
 
-function bestTitle(g: GenreId): [string, string, string] {
+function offerIds(s: GameState): string[] {
+  if (s.arcOffers?.length) return s.arcOffers
+  return DIRECTIONS.map((d) => ARCS.find((a) => a.dir === d.id)!.id)
+}
+
+function handOf(s: GameState): CardHand {
+  if (s.cardHand) return s.cardHand
+  return { intro: cardsBySlot('intro').map((c) => c.id), dev: cardsBySlot('dev').map((c) => c.id), cliff: cardsBySlot('cliff').map((c) => c.id) }
+}
+
+function bestTitle(s: GameState, g: GenreId): [string, string, string] {
   let best: [string, string, string] = ['', '', '']
   let bestV = -1
-  for (const m of TITLE_WORDS.mod) for (const i of TITLE_WORDS.ident) for (const e of TITLE_WORDS.end) {
-    const fitsG = (w: { genres?: string[] }) => !w.genres || w.genres.includes(g)
-    if (!fitsG(m) || !fitsG(i)) continue
-    const parts: [string, string, string] = [m.text, i.text, e.text]
+  const o = titleOffer(s, g)
+  for (const m of o.mod) for (const i of o.ident) for (const e of o.end) {
+    const parts: [string, string, string] = [m, i, e]
     const v = titleCtr(parts)
     if (v > bestV) {
       bestV = v
@@ -85,7 +97,9 @@ function pickCards(s: GameState): [string, string, string] {
   const g = genre(n.plan.genre)
   const recent = n.recentKeyCards.map((x) => x.split(','))
   const choose = (slot: 'intro' | 'dev' | 'cliff', idx: number) => {
+    const hand = handOf(s)[slot]
     const opts = cardsBySlot(slot)
+      .filter((c) => hand.includes(c.id))
       .map((c) => ({ id: c.id, v: slot === 'cliff' ? c.value : c.value + (g.cardBonus[c.id] ?? 0) }))
       .sort((a, b) => b.v - a.v)
     // 직전 두 핵심 화에서 같은 슬롯에 같은 카드를 썼으면 다음 후보로
@@ -105,7 +119,7 @@ export const skilledBot: Bot = {
       genre: g,
       tropes,
       pov: genre(g).firstPersonFit >= 0 ? 'first' : 'third',
-      titleParts: bestTitle(g),
+      titleParts: bestTitle(s, g),
     }
   },
   event(s) {
@@ -133,21 +147,33 @@ export const skilledBot: Bot = {
   arc(s) {
     const n = s.novel!
     const g = genre(n.plan.genre)
-    const dirs = DIRECTIONS.map((d) => ({ id: d.id as DirectionId, v: d.quality * (g.directionFit[d.id] ?? 1) }))
-      .sort((a, b) => b.v - a.v)
-    let dir = dirs[0].id
-    if (n.lastDirection === dir) dir = dirs[1].id
-    // 깔아 둔 떡밥이 있으면 반전으로 회수
-    if (n.foreshadow && n.lastDirection !== 'twist' && foreshadowRipeness(n) >= 1) dir = 'twist'
-    // 독자 요청이 장르에 크게 안 맞지 않으면 들어준다
+    const ripe = !!n.foreshadow && foreshadowRipeness(n) >= 1
     const req = s.readerRequest
-    if (req && !n.foreshadow && req.direction !== n.lastDirection && (g.directionFit[req.direction] ?? 1) >= 1.0) dir = req.direction
-    if (dir === 'twist' && n.lastDirection === 'twist') dir = dirs.find((d) => d.id !== 'twist')!.id
+    const lowStamina = s.stamina < 30
+    const offers = offerIds(s)
+    const score = (id: string) => {
+      const m = material(id)
+      const f = m.fx
+      let v = direction(m.dir).quality * (g.directionFit[m.dir] ?? 1) * (1 + (f.q ?? 0))
+      v += (f.inflow ?? 0) * 0.6 + (f.retention ?? 0) * 30 + (f.cliff ?? 0) + (f.writing ?? 0) * 0.01 + (f.structure ?? 0) * 0.008
+      v -= Math.max(0, f.cliche ?? 0) * (s.cliche > 40 ? 0.012 : 0.004)
+      if (lowStamina) v -= (f.stamina ?? 0) * 0.4
+      if (m.dir === n.lastDirection) v -= 0.09
+      if (m.dir === 'twist' && n.lastDirection === 'twist') v -= 0.12
+      if (m.dir === 'twist' && ripe) v += 0.16
+      if (req && req.direction === m.dir) v += 0.08
+      return v
+    }
+    let pick = [...offers].sort((a, b) => score(b) - score(a))[0]
+    let dir = material(pick).dir
     let length = 6000
-    const after = s.stamina - estimateStaminaCost(s, length, dir)
-    if (after < 15) length = 5300
-    if (s.stamina - estimateStaminaCost(s, length, dir) < 5) dir = 'daily'
-    const plan: ArcPlan = { direction: dir, length, foreshadow: !n.foreshadow && dir !== 'twist' }
+    if (s.stamina - estimateStaminaCost(s, length, dir, undefined, pick) < 15) length = 5300
+    if (s.stamina - estimateStaminaCost(s, length, dir, undefined, pick) < 5) {
+      // 체력이 모자라면 가장 덜 힘든 소재로
+      pick = [...offers].sort((a, b) => estimateStaminaCost(s, length, material(a).dir, undefined, a) - estimateStaminaCost(s, length, material(b).dir, undefined, b))[0]
+      dir = material(pick).dir
+    }
+    const plan: ArcPlan = { direction: dir, material: pick, length, foreshadow: !n.foreshadow && dir !== 'twist' }
     if (s.keyReason) plan.cards = pickCards(s)
     return plan
   },

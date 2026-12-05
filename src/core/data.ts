@@ -9,8 +9,9 @@ import titleWordsJson from './data/titleWords.json' with { type: 'json' }
 import eventsJson from './data/events.json' with { type: 'json' }
 import textJson from './data/text.json' with { type: 'json' }
 import balanceJson from './data/balance.json' with { type: 'json' }
+import arcsJson from './data/arcs.json' with { type: 'json' }
 import type {
-  CardDef, CardSlot, DirectionDef, DirectionId, EventDef, GenreDef, GenreId, ItemDef, OriginDef, TitleWord, TropeDef,
+  ArcMaterialDef, CardDef, CardSlot, DirectionDef, DirectionId, EventDef, GenreDef, GenreId, ItemDef, OriginDef, TitleWord, TropeDef,
 } from './types.ts'
 
 export const GENRES = genresJson as unknown as GenreDef[]
@@ -23,6 +24,7 @@ export const TITLE_WORDS = titleWordsJson as unknown as { mod: TitleWord[]; iden
 export const EVENTS = eventsJson as unknown as EventDef[]
 export const TEXT = textJson
 export const BAL = balanceJson
+export const ARCS = arcsJson as unknown as ArcMaterialDef[]
 
 export const GENRE_IDS = GENRES.map((g) => g.id) as GenreId[]
 
@@ -34,6 +36,7 @@ const dirMap = byId(DIRECTIONS)
 const originMap = byId(ORIGINS)
 const itemMap = byId(ITEMS)
 const eventMap = byId(EVENTS)
+const arcMap = byId(ARCS)
 
 export const genre = (id: GenreId) => genreMap[id]
 export const trope = (id: string) => tropeMap[id]
@@ -42,4 +45,5 @@ export const direction = (id: DirectionId) => dirMap[id]
 export const origin = (id: string) => originMap[id]
 export const item = (id: string) => itemMap[id]
 export const eventDef = (id: string) => eventMap[id]
+export const material = (id: string) => arcMap[id]
 export const cardsBySlot = (slot: CardSlot) => CARDS.filter((c) => c.slot === slot)

@@ -1,7 +1,7 @@
 // 게임 규칙. 프레임워크와 무관한 순수 함수들이고, 상태를 복사해 새 상태를 돌려준다.
 // UI(React)와 자동 플레이 시뮬레이터(Node)가 같은 코드를 쓴다.
 import {
-  BAL, DIRECTIONS, EVENTS, GENRE_IDS, ORIGINS, TEXT, TROPES, card, cardsBySlot, direction, eventDef, genre, item, origin, trope,
+  ARCS, BAL, CARDS, DIRECTIONS, EVENTS, TITLE_WORDS, GENRE_IDS, ORIGINS, TEXT, TROPES, card, cardsBySlot, direction, eventDef, genre, item, material, origin, trope,
 } from './data.ts'
 import { fill, withJosa } from './josa.ts'
 import { Rng, hashSeed } from './rng.ts'
@@ -9,7 +9,7 @@ import {
   composeTitle, makeCast, makeComments, nickname, plotLine, randomTitle, titleCtr,
 } from './text.ts'
 import type {
-  ArcPlan, ArcResult, Cause, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
+  ArcFx, ArcPlan, ArcResult, Cause, CardHand, CardSlot, CompletedNovel, Competitor, DirectionId, EventEffects, GameState, GenreId, Novel, NovelPlan,
   PlotLine, ReaderRequest, Stats,
 } from './types.ts'
 
@@ -196,12 +196,12 @@ export function nextArcRange(n: Novel): [number, number] {
   return [n.episodes + 1, Math.min(n.episodes + BAL.arcLength, BAL.totalEpisodes)]
 }
 
-export function estimateStaminaCost(s: GameState, length: number, dir: DirectionId, eps = BAL.arcLength): number {
+export function estimateStaminaCost(s: GameState, length: number, dir: DirectionId, eps = BAL.arcLength, materialId?: string): number {
   const st = BAL.stamina
   const t = (length - BAL.length.min) / (BAL.length.max - BAL.length.min)
   let per = st.costMin + (st.costMax - st.costMin) * t
   if (length > BAL.length.long) per *= st.longMul
-  let mul = direction(dir).staminaMul
+  let mul = direction(dir).staminaMul * (1 + (materialId ? (material(materialId)?.fx.stamina ?? 0) : 0))
   for (const id of s.items) mul *= 1 + (item(id).effects.staminaCost ?? 0)
   mul *= clamp(1 - s.stats.speed / st.speedDiv, 0.4, 1)
   return eps * per * mul
@@ -219,7 +219,7 @@ function makeEventText(s: GameState, id: string, r: Rng): { text: string; data: 
     nick: '',
   }
   data.nick = (TEXT.nickPrefix as string[])[r.int(0, TEXT.nickPrefix.length - 1)] + '독자'
-  if (id === 'rival_debut') data.rivalAuthor = r.pick(TEXT.rivalAuthors)
+  if (id === 'rival_debut' || id === 'collab') data.rivalAuthor = r.pick(TEXT.rivalAuthors)
   if (id === 'trend_shift') {
     const options = TROPES.filter((t) => t.id !== s.trendTrope)
     data.trend = r.pick(options).id
@@ -259,8 +259,11 @@ export function prepareArc(prev: GameState): GameState {
   else if (!isTutorial(s) && rolls[2] < ev.chance) {
     const o = origin(s.originId)
     const useOrigin = rolls[3] < 0.35
+    const seen = new Set(n.seenEvents ?? [])
+    const fresh = (ids: string[]) => (ids.some((x) => !seen.has(x)) ? ids.filter((x) => !seen.has(x)) : ids)
     const generic = EVENTS.filter((e) => e.pool === 'generic').map((e) => e.id)
-    eventId = useOrigin ? r.pick(o.events) : r.pick(generic)
+    eventId = useOrigin ? r.pick(fresh(o.events)) : r.pick(fresh(generic))
+    n.seenEvents = [...(n.seenEvents ?? []), eventId]
     if (eventId === 'trend_shift' && n.plan.tropes.includes(s.trendTrope) && rolls[3] < 0.5) eventId = 'donation'
   }
 
@@ -274,7 +277,11 @@ export function prepareArc(prev: GameState): GameState {
     if (m) keyReason = `${m}화 (기념화)`
   }
 
-  // 독자 요청: 이번 아크에 이 방향을 고르면 보너스
+  // 이번 아크의 손패: 아크 소재 몇 장, 핵심 화면 카드 몇 장
+  s.arcOffers = dealArcOffers(s, r)
+  s.cardHand = keyReason ? dealCardHand(r, from === 1 && s.novelCount === 1) : null
+
+  // 독자 요청: 손에 든 소재 중 하나의 방향을 원한다
   s.readerRequest = null
   if (from > 1 && rolls[4] < BAL.request.chance) s.readerRequest = makeRequest(s, r)
 
@@ -284,11 +291,59 @@ export function prepareArc(prev: GameState): GameState {
     if (eventId === 'bad_comments') n.badCommentArc = arc
     const { text, data } = makeEventText(s, eventId, r)
     s.pendingEvent = { id: eventId, text, data }
-    if (!keyReason && eventDef(eventId).keyEpisode) keyReason = `${from}화 (${eventDef(eventId).title})`
+    if (!keyReason && eventDef(eventId).keyEpisode) {
+      keyReason = `${from}화 (${eventDef(eventId).title})`
+      s.cardHand = dealCardHand(r, false)
+    }
   }
   s.keyReason = keyReason
   s.arcReady = true
   return s
+}
+
+/** 이번 아크에 고를 수 있는 소재: 방향이 서로 다른 것으로 BAL.hand.arcs장 */
+function dealArcOffers(s: GameState, r: Rng): string[] {
+  const n = s.novel!
+  const g = n.plan.genre
+  const pool = r.shuffle(ARCS.filter((a) => !a.genres || a.genres.includes(g)))
+  const out: string[] = []
+  const dirs = new Set<DirectionId>()
+  // 숙성된 떡밥이 있으면 반전 소재가 나올 확률을 높인다
+  if (n.foreshadow && foreshadowRipeness(n) >= 1 && r.chance(0.6)) {
+    const t = pool.find((a) => a.dir === 'twist')
+    if (t) { out.push(t.id); dirs.add('twist') }
+  }
+  for (const a of pool) {
+    if (out.length >= BAL.hand.arcs) break
+    if (dirs.has(a.dir)) continue
+    out.push(a.id)
+    dirs.add(a.dir)
+  }
+  return out
+}
+
+/** 핵심 화 카드 손패: 슬롯마다 BAL.hand.cards장. 튜토리얼 1화는 기본 카드가 꼭 들어간다 */
+function dealCardHand(r: Rng, tutorial: boolean): CardHand {
+  const must: Record<CardSlot, string | null> = { intro: tutorial ? 'dialogue' : null, dev: null, cliff: tutorial ? 'twist' : null }
+  const deal = (slot: CardSlot) => {
+    const ids = r.shuffle(CARDS.filter((c) => c.slot === slot).map((c) => c.id))
+    const m = must[slot]
+    const hand = m ? [m, ...ids.filter((x) => x !== m)] : ids
+    return hand.slice(0, BAL.hand.cards)
+  }
+  return { intro: deal('intro'), dev: deal('dev'), cliff: deal('cliff') }
+}
+
+/** 신작 기획에서 고를 수 있는 제목 단어 카드. 작품마다 다르게 일부만 나온다 */
+export function titleOffer(s: GameState, g: GenreId): { mod: string[]; ident: string[]; end: string[] } {
+  const r = new Rng(hashSeed(`${s.seed}:title:${s.novelCount}:${g}`))
+  const fits = (w: { genres?: string[] }) => !w.genres || w.genres.includes(g)
+  const take = (list: { text: string }[], k: number) => r.shuffle(list.map((w) => w.text)).slice(0, k)
+  return {
+    mod: take(TITLE_WORDS.mod.filter(fits), BAL.hand.titleWords),
+    ident: take(TITLE_WORDS.ident.filter(fits), BAL.hand.titleWords),
+    end: take(TITLE_WORDS.end.filter((w) => w.text), BAL.hand.titleWords),
+  }
 }
 
 /** 떡밥 숙성도 0~1: 깐 뒤 지난 아크 수 / 숙성 기간 */
@@ -305,7 +360,9 @@ export function milestoneIn(from: number, to: number): number | null {
 
 function makeRequest(s: GameState, r: Rng): ReaderRequest {
   const n = s.novel!
-  const options = DIRECTIONS.map((d) => d.id).filter((d) => d !== n.lastDirection)
+  const offered = (s.arcOffers ?? []).map((id) => material(id).dir)
+  let options = offered.filter((d) => d !== n.lastDirection)
+  if (!options.length) options = DIRECTIONS.map((d) => d.id).filter((d) => d !== n.lastDirection)
   const dir = r.pick(options)
   const pool = (TEXT.requests as Record<string, string[]>)[dir]
   return { direction: dir, nick: nickname(r), text: fill(r.pick(pool), { ...n.cast, genre: genre(n.plan.genre).name }) }
@@ -576,6 +633,10 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const fx = cards ? cardEffect(s, cards) : null
 
   const length = clamp(Math.round(plan.length), BAL.length.min, BAL.length.max)
+  // 아크 소재: 방향은 소재를 따르고, 소재마다 작은 효과가 붙는다
+  const mat = plan.material ? material(plan.material) : null
+  if (mat) plan = { ...plan, direction: mat.dir }
+  const mfx: ArcFx = mat?.fx ?? {}
   const noise = useRng(s, 'rngNoise', (r) => r.normal(1, BAL.quality.noise))
   // 떡밥: 깔면 이번 품질 조금 −, 반전 아크에서 회수하면 크게 +
   const F = BAL.foreshadow
@@ -583,7 +644,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const planting = !!plan.foreshadow && plan.direction !== 'twist' && !n.foreshadow
   const ripeness = payoff ? foreshadowRipeness(n) : 0
   const payoffMul = 1 + (F.payoffQuality - 1) * ripeness
-  const q = baseQuality(s, length, plan.direction) * noise * payoffMul * (planting ? F.plantCost : 1)
+  const q = baseQuality(s, length, plan.direction) * noise * payoffMul * (planting ? F.plantCost : 1) * (1 + (mfx.q ?? 0))
   const req = s.readerRequest ?? null
   const requestMet = req ? req.direction === plan.direction : null
   base.requestMet = requestMet
@@ -591,9 +652,9 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const causes: Cause[] = qualityCauses(s, length, plan.direction, { payoff, planting, payoffMul })
   const keyQ = fx ? q * fx.devQ : q
   const { fit, buzz } = novelFit(n.plan)
-  const aCliff = autoCliff(s) + F.payoffCliff * ripeness
+  const aCliff = autoCliff(s) + F.payoffCliff * ripeness + (mfx.cliff ?? 0)
   const R = BAL.retention
-  const reqRetention = requestMet ? BAL.request.retention : 0
+  const reqRetention = (requestMet ? BAL.request.retention : 0) + (mfx.retention ?? 0)
 
   // 장기 연재 피로: 회차가 쌓일수록 하차가 조금씩 늘어난다
   const seriesFatigue = R.fatiguePerEp * n.episodes
@@ -620,6 +681,17 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   inflow *= 0.85 + 0.15 * clamp(q, 0.5, 1.6)
   if (requestMet) inflow *= BAL.request.inflow
   if (milestone) inflow *= BAL.milestoneInflow
+  if (mfx.inflow) inflow *= 1 + mfx.inflow
+  if (mat) {
+    const parts: string[] = []
+    const p = (v: number) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`
+    if (mfx.q) parts.push(`품질 ${p(mfx.q)}`)
+    if (mfx.inflow) parts.push(`유입 ${p(mfx.inflow)}`)
+    if (mfx.retention) parts.push(mfx.retention > 0 ? '하차 감소' : '하차 증가')
+    if (mfx.cliff) parts.push('절단 강화')
+    const good = (mfx.q ?? 0) + (mfx.inflow ?? 0) + (mfx.retention ?? 0) * 20 + (mfx.cliff ?? 0) >= 0
+    if (parts.length) causes.push({ text: `소재 '${mat.name}' · ${parts.join(', ')}`, good, weight: 8 + Math.round(Math.abs((mfx.q ?? 0) + (mfx.inflow ?? 0)) * 100) })
+  }
 
   // 결과의 이유: 유지율·유입 쪽
   {
@@ -729,7 +801,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   const dirDef = direction(plan.direction)
   if (n.lastDirection === plan.direction) n.directionStreak += 1
   else n.directionStreak = 0
-  let gain = dirDef.clicheGain * (1 + n.directionStreak * 0.6)
+  let gain = dirDef.clicheGain * (1 + n.directionStreak * 0.6) + (mfx.cliche ?? 0)
   if (cards) {
     n.recentKeyCards.push(cards.join(','))
     n.recentKeyCards = n.recentKeyCards.slice(-BAL.cliche.repeatCount)
@@ -757,7 +829,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   }
 
   // 체력
-  const cost = estimateStaminaCost(s, length, plan.direction, count)
+  const cost = estimateStaminaCost(s, length, plan.direction, count, plan.material)
   s.stamina -= cost
   if (s.stamina < 0) {
     notes.push('체력이 바닥난 채로 버텼다')
@@ -772,6 +844,10 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
   s.stats.writing += G.writingPerArc
   s.mastery[n.plan.genre] = Math.min(100, s.mastery[n.plan.genre] + G.masteryPerArc)
   if (cards) s.stats.structure += G.structurePerKey
+  if (mfx.writing) s.stats.writing += mfx.writing
+  if (mfx.structure) s.stats.structure += mfx.structure
+  if (mfx.fans) s.fans += mfx.fans
+  if (mfx.money) s.money += mfx.money
 
   // 경쟁작·랭킹
   base.news = useRng(s, 'rngNoise', (r) => updateCompetitors(s, r, n.plan.genre))
@@ -798,7 +874,7 @@ export function playArc(prev: GameState, plan: ArcPlan): { state: GameState; res
       lines.push({ ep: keyEp, text: plotLine(r, r.pick(cliffCard.log), n.cast, n.plan.genre) })
     }
     const ep = Math.min(to, from + r.int(2, Math.max(2, count - 1)))
-    lines.push({ ep, text: plotLine(r, r.pick(dirDef.log), n.cast, n.plan.genre) })
+    lines.push({ ep, text: plotLine(r, r.pick(mat?.log ?? dirDef.log), n.cast, n.plan.genre) })
     lines.sort((a, b) => a.ep - b.ep)
     n.plot.push(...lines)
     base.plot = lines
@@ -862,6 +938,8 @@ function finishArc(s: GameState) {
   s.qualityMulNext = 1
   s.retentionAddNext = 0
   s.readerRequest = null
+  s.arcOffers = []
+  s.cardHand = null
 }
 
 /** 품질 쪽 원인. playArc 안에서 상태가 바뀌기 전에 부른다 */

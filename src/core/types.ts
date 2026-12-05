@@ -39,6 +39,42 @@ export interface CardDef {
   log: string[]
 }
 
+export interface ArcFx {
+  /** 품질 배율 가산 (0.05 = +5%) */
+  q?: number
+  /** 체력 소모 배율 가산 */
+  stamina?: number
+  /** 상투 표현 추가 */
+  cliche?: number
+  /** 유입 배율 가산 */
+  inflow?: number
+  /** 유지율 가산 */
+  retention?: number
+  /** 자동 연재 화 절단 가산 */
+  cliff?: number
+  fans?: number
+  money?: number
+  writing?: number
+  structure?: number
+}
+
+/** 아크 소재: 방향(전투·성장…) 하나에 붙는 구체적인 이야기 거리. 아크마다 몇 개만 손에 들어온다 */
+export interface ArcMaterialDef {
+  id: string
+  name: string
+  dir: DirectionId
+  desc: string
+  fx: ArcFx
+  genres?: GenreId[]
+  log?: string[]
+}
+
+export interface CardHand {
+  intro: string[]
+  dev: string[]
+  cliff: string[]
+}
+
 export interface DirectionDef {
   id: DirectionId
   name: string
@@ -190,6 +226,8 @@ export interface Novel {
   foreshadow?: boolean
   /** 떡밥을 깐 아크 번호 (오래 묵힐수록 회수 보너스가 커진다) */
   foreshadowArc?: number
+  /** 이번 작품에서 이미 본 일반 이벤트 (반복 방지) */
+  seenEvents?: string[]
   /** 마지막 악플 이벤트가 뜬 아크 (쿨다운) */
   badCommentArc?: number
   /** 최근 아크 품질 (화면 표시용) */
@@ -250,6 +288,10 @@ export interface GameState {
   pendingBonus: number
   /** 이번 아크 독자 요청 (그 방향을 고르면 보너스) */
   readerRequest?: ReaderRequest | null
+  /** 이번 아크에 손에 들어온 아크 소재 */
+  arcOffers?: string[]
+  /** 이번 핵심 화에 손에 들어온 카드 */
+  cardHand?: CardHand | null
   /** 마지막 완결작 줄거리 요약 */
   lastPlot?: string[]
   /** 아크 시작 시 이번 아크의 핵심 화 사유 */
@@ -289,6 +331,8 @@ export interface ArcPlan {
   foreshadow?: boolean
   /** 핵심 화일 때만 [intro, dev, cliff] */
   cards?: [string, string, string]
+  /** 고른 아크 소재 id (direction은 소재의 방향과 같아야 한다) */
+  material?: string
 }
 
 export interface Comment {

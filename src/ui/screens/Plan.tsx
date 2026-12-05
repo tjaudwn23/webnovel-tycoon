@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { GENRES, TITLE_WORDS, TROPES, genre, item } from '../../core/data.ts'
-import { previewAudience } from '../../core/engine.ts'
+import { previewAudience, titleOffer } from '../../core/engine.ts'
 import { composeTitle, titleHotCount, titleLength } from '../../core/text.ts'
 import type { GenreId, NovelPlan, Pov } from '../../core/types.ts'
 import { useStore } from '../../store.ts'
@@ -37,6 +37,9 @@ export function Plan() {
     })
   }
   const fitsGenre = (w: { genres?: string[] }) => !w.genres || w.genres.includes(gen)
+  // 작품마다 제목 단어 카드가 일부만 손에 들어온다 (고른 카드는 계속 보인다)
+  const offer = titleOffer(g, gen)
+  const inHand = (i: 0 | 1 | 2, list: string[]) => (w: { text: string }) => list.includes(w.text) || parts[i] === w.text
 
   return (
     <div className="stack">
@@ -103,9 +106,10 @@ export function Plan() {
 
       <div className="card manuscript">
         <h3>④ 제목 (단어 카드 조합)</h3>
+        <p className="tiny muted" style={{ marginTop: -4 }}>이번 작품에 손에 들어온 단어 카드입니다. 작품마다 달라집니다.</p>
         <div className="slot-label">수식어</div>
         <div className="chips">
-          {TITLE_WORDS.mod.filter(fitsGenre).map((w) => (
+          {TITLE_WORDS.mod.filter(fitsGenre).filter(inHand(0, offer.mod)).map((w) => (
             <button key={w.text} className={`chip ${parts[0] === w.text ? 'on' : ''}`} onClick={() => setPart(0, w.text)}>
               {w.hot ? '🔥' : ''}{w.text}
             </button>
@@ -113,7 +117,7 @@ export function Plan() {
         </div>
         <div className="slot-label">정체</div>
         <div className="chips">
-          {TITLE_WORDS.ident.filter(fitsGenre).map((w) => (
+          {TITLE_WORDS.ident.filter(fitsGenre).filter(inHand(1, offer.ident)).map((w) => (
             <button key={w.text} className={`chip ${parts[1] === w.text ? 'on' : ''}`} onClick={() => setPart(1, w.text)}>
               {w.hot ? '🔥' : ''}{w.text}
             </button>
@@ -121,7 +125,7 @@ export function Plan() {
         </div>
         <div className="slot-label">어미</div>
         <div className="chips">
-          {TITLE_WORDS.end.filter((w) => w.text).map((w) => (
+          {TITLE_WORDS.end.filter((w) => w.text).filter(inHand(2, offer.end)).map((w) => (
             <button key={w.text} className={`chip ${parts[2] === w.text ? 'on' : ''}`} onClick={() => setPart(2, w.text)}>
               {w.hot ? '🔥' : ''}{w.text.replace(/\(([^/]+)\/([^)]+)\)/, '$1·$2')}
             </button>

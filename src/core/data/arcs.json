@@ -1,0 +1,406 @@
+[
+  {
+    "id": "tournament",
+    "name": "대회·토너먼트",
+    "dir": "battle",
+    "desc": "관객 앞의 승부. 유입이 늘지만 체력을 많이 쓴다",
+    "fx": {
+      "inflow": 0.12,
+      "stamina": 0.15
+    },
+    "log": [
+      "{place}에서 열린 대회에서 {hero:이/가} {rival:을/를} 꺾음"
+    ]
+  },
+  {
+    "id": "raid",
+    "name": "대규모 공략전",
+    "dir": "battle",
+    "desc": "모두가 기다린 큰 싸움. 품질 +, 상투 표현 쌓임",
+    "fx": {
+      "q": 0.05,
+      "cliche": 5
+    },
+    "genres": [
+      "hunter",
+      "fantasy"
+    ],
+    "log": [
+      "{place} 공략전에서 {hero:이/가} 마지막 일격을 넣음"
+    ]
+  },
+  {
+    "id": "duel",
+    "name": "숙적과의 일대일",
+    "dir": "battle",
+    "desc": "{rival:과/와} 결판. 하차가 줄어든다",
+    "fx": {
+      "retention": 0.003
+    },
+    "log": [
+      "{hero:과/와} {rival}의 일대일 결투"
+    ]
+  },
+  {
+    "id": "sect_war",
+    "name": "문파 전쟁",
+    "dir": "battle",
+    "desc": "문파의 명운을 건 싸움. 팬이 늘고 체력 소모 큼",
+    "fx": {
+      "fans": 150,
+      "stamina": 0.2
+    },
+    "genres": [
+      "murim"
+    ],
+    "log": [
+      "{place}에서 문파 전쟁이 벌어짐"
+    ]
+  },
+  {
+    "id": "revenge",
+    "name": "통쾌한 복수",
+    "dir": "battle",
+    "desc": "참아 온 사이다 한 방. 유입 +, 다음엔 쓰기 어렵다",
+    "fx": {
+      "inflow": 0.15,
+      "cliche": 8
+    },
+    "genres": [
+      "hyeonpan",
+      "murim"
+    ],
+    "log": [
+      "{hero:이/가} {villain}에게 통쾌하게 갚아 줌"
+    ]
+  },
+  {
+    "id": "ambush",
+    "name": "기습",
+    "dir": "battle",
+    "desc": "예상 못 한 습격. 절단이 강해진다",
+    "fx": {
+      "cliff": 0.04,
+      "q": -0.02
+    },
+    "log": [
+      "{villain}의 기습으로 {ally:이/가} 쓰러짐"
+    ]
+  },
+  {
+    "id": "training",
+    "name": "폐관 수련",
+    "dir": "growth",
+    "desc": "조용히 실력을 쌓는다. 필력도 함께 오른다",
+    "fx": {
+      "writing": 3,
+      "inflow": -0.05
+    },
+    "genres": [
+      "murim",
+      "fantasy"
+    ],
+    "log": [
+      "{hero:이/가} {place}에서 폐관 수련을 마침"
+    ]
+  },
+  {
+    "id": "levelup",
+    "name": "레벨업 몰아치기",
+    "dir": "growth",
+    "desc": "숫자가 오르는 쾌감. 유입 +, 상투 표현 쌓임",
+    "fx": {
+      "inflow": 0.1,
+      "cliche": 6
+    },
+    "genres": [
+      "hunter",
+      "fantasy"
+    ],
+    "log": [
+      "{hero}의 레벨이 단숨에 뛰어오름"
+    ]
+  },
+  {
+    "id": "hidden_piece",
+    "name": "히든 피스 획득",
+    "dir": "growth",
+    "desc": "숨겨진 보상. 품질 +",
+    "fx": {
+      "q": 0.06,
+      "stamina": 0.05
+    },
+    "log": [
+      "{hero:이/가} {place}에서 히든 피스를 손에 넣음"
+    ]
+  },
+  {
+    "id": "mentor",
+    "name": "스승과의 만남",
+    "dir": "growth",
+    "desc": "새 스승에게 배운다. 구성 실력이 오른다",
+    "fx": {
+      "structure": 3,
+      "q": -0.02
+    },
+    "log": [
+      "{hero:이/가} 은거 고수 {newbie:을/를} 스승으로 모심"
+    ]
+  },
+  {
+    "id": "startup",
+    "name": "사업 확장",
+    "dir": "growth",
+    "desc": "회사를 키운다. 돈이 조금 들어온다",
+    "fx": {
+      "money": 200000,
+      "q": 0.02
+    },
+    "genres": [
+      "hyeonpan"
+    ],
+    "log": [
+      "{hero:이/가} 새 사업으로 판을 키움"
+    ]
+  },
+  {
+    "id": "academy_test",
+    "name": "승급 시험",
+    "dir": "growth",
+    "desc": "시험을 통과하라. 하차가 줄어든다",
+    "fx": {
+      "retention": 0.002,
+      "stamina": 0.05
+    },
+    "genres": [
+      "fantasy",
+      "hunter"
+    ],
+    "log": [
+      "{hero:이/가} 승급 시험을 수석으로 통과"
+    ]
+  },
+  {
+    "id": "identity",
+    "name": "정체 공개",
+    "dir": "twist",
+    "desc": "숨겨 온 정체가 드러난다. 유입 +",
+    "fx": {
+      "inflow": 0.1,
+      "cliff": 0.03
+    },
+    "log": [
+      "{ally}의 정체가 {villain}의 첩자로 밝혀짐"
+    ]
+  },
+  {
+    "id": "betrayal",
+    "name": "배신",
+    "dir": "twist",
+    "desc": "믿던 이가 등을 돌린다. 하차 감소, 품질 조금 −",
+    "fx": {
+      "retention": 0.004,
+      "q": -0.03
+    },
+    "log": [
+      "{ally:이/가} {hero:을/를} 배신함"
+    ]
+  },
+  {
+    "id": "time_twist",
+    "name": "회귀의 비밀",
+    "dir": "twist",
+    "desc": "회귀에 숨은 진실. 품질 +, 체력 소모 큼",
+    "fx": {
+      "q": 0.06,
+      "stamina": 0.15
+    },
+    "log": [
+      "{hero:은/는} 회귀가 처음이 아니었음을 알게 됨"
+    ]
+  },
+  {
+    "id": "fake_death",
+    "name": "가짜 죽음",
+    "dir": "twist",
+    "desc": "죽은 줄 알았던 인물이 돌아온다. 절단 강화, 상투 표현 쌓임",
+    "fx": {
+      "cliff": 0.05,
+      "cliche": 6
+    },
+    "log": [
+      "죽은 줄 알았던 {rival:이/가} 돌아옴"
+    ]
+  },
+  {
+    "id": "scandal",
+    "name": "폭로전",
+    "dir": "twist",
+    "desc": "숨겨진 비리가 터진다. 유입 +",
+    "fx": {
+      "inflow": 0.12,
+      "q": -0.02
+    },
+    "genres": [
+      "hyeonpan"
+    ],
+    "log": [
+      "{villain}의 비리가 세상에 폭로됨"
+    ]
+  },
+  {
+    "id": "festival",
+    "name": "축제",
+    "dir": "daily",
+    "desc": "모두가 즐기는 하루. 팬이 늘고 체력 회복",
+    "fx": {
+      "fans": 120,
+      "stamina": -0.1
+    },
+    "log": [
+      "{place} 축제에서 {hero:과/와} {heroine:이/가} 함께 걸음"
+    ]
+  },
+  {
+    "id": "romance",
+    "name": "썸 타는 회차",
+    "dir": "daily",
+    "desc": "{heroine:과/와}의 감정선. 하차 감소",
+    "fx": {
+      "retention": 0.003,
+      "inflow": -0.04
+    },
+    "log": [
+      "{hero:과/와} {heroine} 사이에 묘한 기류가 흐름"
+    ]
+  },
+  {
+    "id": "cooking",
+    "name": "먹방 회차",
+    "dir": "daily",
+    "desc": "맛있는 걸 먹는다. 상투 표현이 줄어든다",
+    "fx": {
+      "cliche": -6,
+      "q": -0.02
+    },
+    "log": [
+      "{hero:이/가} {ally:과/와} 맛집 탐방을 떠남"
+    ]
+  },
+  {
+    "id": "vacation",
+    "name": "휴가",
+    "dir": "daily",
+    "desc": "주인공도 쉰다. 체력 소모가 크게 준다",
+    "fx": {
+      "stamina": -0.25,
+      "inflow": -0.06
+    },
+    "log": [
+      "{hero:이/가} {place}로 휴가를 떠남"
+    ]
+  },
+  {
+    "id": "side_story",
+    "name": "조연 외전",
+    "dir": "daily",
+    "desc": "조연에게 조명을. 팬 +, 품질 조금 −",
+    "fx": {
+      "fans": 200,
+      "q": -0.03
+    },
+    "log": [
+      "{ally}의 과거 이야기가 펼쳐짐"
+    ]
+  },
+  {
+    "id": "council",
+    "name": "원탁 회의",
+    "dir": "intrigue",
+    "desc": "말로 판을 짠다. 품질 +",
+    "fx": {
+      "q": 0.04,
+      "stamina": -0.05
+    },
+    "genres": [
+      "hyeonpan",
+      "fantasy"
+    ],
+    "log": [
+      "원탁 회의에서 {hero:이/가} {rival:을/를} 말로 눌러 버림"
+    ]
+  },
+  {
+    "id": "heist",
+    "name": "잠입 작전",
+    "dir": "intrigue",
+    "desc": "몰래 들어가 판을 뒤집는다. 절단 강화",
+    "fx": {
+      "cliff": 0.04,
+      "stamina": 0.05
+    },
+    "log": [
+      "{hero:이/가} {villain}의 본거지에 잠입함"
+    ]
+  },
+  {
+    "id": "succession",
+    "name": "후계 다툼",
+    "dir": "intrigue",
+    "desc": "권력을 둘러싼 싸움. 하차 감소",
+    "fx": {
+      "retention": 0.003,
+      "cliche": 3
+    },
+    "genres": [
+      "hyeonpan",
+      "murim",
+      "fantasy"
+    ],
+    "log": [
+      "후계자 자리를 두고 {rival:과/와} {hero:이/가} 맞섬"
+    ]
+  },
+  {
+    "id": "info_war",
+    "name": "정보전",
+    "dir": "intrigue",
+    "desc": "정보를 쥐는 자가 이긴다. 구성 실력 +",
+    "fx": {
+      "structure": 2,
+      "inflow": -0.03
+    },
+    "log": [
+      "{hero:이/가} {villain}의 약점을 손에 넣음"
+    ]
+  },
+  {
+    "id": "alliance",
+    "name": "동맹 맺기",
+    "dir": "intrigue",
+    "desc": "적의 적과 손잡는다. 팬 +",
+    "fx": {
+      "fans": 100,
+      "q": 0.02
+    },
+    "log": [
+      "{hero:이/가} {rival:과/와} 손을 잡음"
+    ]
+  },
+  {
+    "id": "guild_politics",
+    "name": "길드 정치",
+    "dir": "intrigue",
+    "desc": "길드 간 줄다리기. 유입 +",
+    "fx": {
+      "inflow": 0.08,
+      "q": -0.02
+    },
+    "genres": [
+      "hunter"
+    ],
+    "log": [
+      "{place} 길드 회의에서 {hero:이/가} 판을 흔듦"
+    ]
+  }
+]
